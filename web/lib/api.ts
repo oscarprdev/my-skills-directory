@@ -1,6 +1,6 @@
 // Typed client for the Go API. Works from server and client components.
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
 
 export type InstallCommands = {
   project: string;
