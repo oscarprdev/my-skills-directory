@@ -58,7 +58,9 @@ export function ImportMetaFields({
   overwrite,
   onOverwriteChange,
   error,
+  showName = true,
 }: {
+  showName?: boolean;
   name: string;
   onNameChange: (name: string) => void;
   category: string;
@@ -75,17 +77,19 @@ export function ImportMetaFields({
   const id = useId();
   return (
     <>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted-foreground">Name (optional)</span>
-        <input
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          maxLength={64}
-          placeholder="Taken from the skill"
-          className={`${inputClass} font-mono placeholder:font-sans`}
-        />
-      </label>
+      {showName && (
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs text-muted-foreground">Name (optional)</span>
+          <input
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            maxLength={64}
+            placeholder="Taken from the skill"
+            className={`${inputClass} font-mono placeholder:font-sans`}
+          />
+        </label>
+      )}
       <label className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">Category</span>
         <input
@@ -123,23 +127,52 @@ export function ImportMetaFields({
   );
 }
 
-/** Shown after a successful import. */
-export function ImportDone({ skill, onAnother }: { skill: Skill; onAnother: () => void }) {
+/** Shown after a successful import of one or more skills. */
+export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: () => void }) {
+  const [only] = skills;
   return (
     <div className="flex flex-col gap-4">
-      <Dialog.Title className="text-lg font-semibold text-balance">Imported {skill.name}</Dialog.Title>
-      <Dialog.Description className="text-sm text-pretty text-foreground/80">
-        {skill.fileCount} {skill.fileCount === 1 ? "file" : "files"} copied into your directory. Install it in a
-        project with:
-      </Dialog.Description>
-      <InstallSlip command={skill.install.project} />
+      <Dialog.Title className="text-lg font-semibold text-balance">
+        {skills.length === 1 ? `Imported ${only.name}` : `Imported ${skills.length} skills`}
+      </Dialog.Title>
+      {skills.length === 1 ? (
+        <>
+          <Dialog.Description className="text-sm text-pretty text-foreground/80">
+            {only.fileCount} {only.fileCount === 1 ? "file" : "files"} copied into your directory. Install it in a
+            project with:
+          </Dialog.Description>
+          <InstallSlip command={only.install.project} />
+        </>
+      ) : (
+        <>
+          <Dialog.Description className="text-sm text-pretty text-foreground/80">
+            They are in your directory now, with the same category and tags.
+          </Dialog.Description>
+          <ul className="max-h-48 overflow-y-auto rounded-md border border-border">
+            {skills.map((skill) => (
+              <li key={skill.name} className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-b-0">
+                <Link href={`/skills/${skill.name}`} className="truncate font-mono text-sm hover:underline">
+                  {skill.name}
+                </Link>
+                <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {skill.fileCount} {skill.fileCount === 1 ? "file" : "files"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onAnother} className={secondaryButtonClass}>
-          Import another
+          Import more
         </button>
-        <Link href={`/skills/${skill.name}`} className={`inline-flex items-center ${primaryButtonClass}`}>
-          Open skill
-        </Link>
+        {skills.length === 1 ? (
+          <Link href={`/skills/${only.name}`} className={`inline-flex items-center ${primaryButtonClass}`}>
+            Open skill
+          </Link>
+        ) : (
+          <Dialog.Close className={primaryButtonClass}>Done</Dialog.Close>
+        )}
       </div>
     </div>
   );

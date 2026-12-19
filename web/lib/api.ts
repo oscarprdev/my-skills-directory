@@ -1,5 +1,7 @@
 // Typed client for the Go API. Works from server and client components.
 
+import type { PickedFile } from "@/lib/skill-folders";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
 
 export type InstallCommands = {
@@ -98,11 +100,11 @@ export const api = {
     request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
   importFromGitHub: (body: { url: string; name: string; category: string; tags: string[]; overwrite: boolean }) =>
     request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) }),
-  importUpload: (files: File[], meta: { name: string; category: string; tags: string[]; overwrite: boolean }) => {
+  importUpload: (files: PickedFile[], meta: { name: string; category: string; tags: string[]; overwrite: boolean }) => {
     // Multipart file names lose their folders, so the relative paths travel as a parallel list.
     const form = new FormData();
-    for (const file of files) {
-      form.append("paths", file.webkitRelativePath);
+    for (const { path, file } of files) {
+      form.append("paths", path);
       form.append("files", file, file.name);
     }
     form.append("name", meta.name);

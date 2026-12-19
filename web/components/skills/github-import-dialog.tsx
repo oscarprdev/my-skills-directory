@@ -78,7 +78,7 @@ function GitHubForm({
     }
   }
 
-  if (imported) return <ImportDone skill={imported} onAnother={onAnother} />;
+  if (imported) return <ImportDone skills={[imported]} onAnother={onAnother} />;
 
   return (
     <form
