@@ -52,27 +52,27 @@ export function ChatLog({ events, running }: { events: AgentEvent[]; running: bo
         switch (item.kind) {
           case "user":
             return (
-              <li key={i} className="ml-8 rounded-lg border border-border bg-popover px-4 py-3">
+              <li key={i} className="animate-fade-in ml-8 rounded-lg border border-border bg-popover px-4 py-3">
                 <p className="mb-1 font-mono text-[11px] text-muted-foreground/70 uppercase">You</p>
                 <p className="text-sm whitespace-pre-wrap text-foreground">{item.text}</p>
               </li>
             );
           case "text":
             return (
-              <li key={i} className="mr-4">
+              <li key={i} className="animate-fade-in mr-4">
                 <Markdown className="text-sm">{item.text}</Markdown>
               </li>
             );
           case "error":
             return (
-              <li key={i} className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <li key={i} className="animate-fade-in flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                 <span className="text-pretty">{item.text}</span>
               </li>
             );
           case "tool":
             return (
-              <li key={i} className="flex flex-col gap-0.5">
+              <li key={i} className="animate-fade-in flex flex-col gap-0.5">
                 <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
                   {item.status === "running" && <Loader2 className="size-3.5 animate-spin text-muted-foreground/70" />}
                   {item.status === "ok" && <Check className="size-3.5 text-foreground" />}

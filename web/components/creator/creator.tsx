@@ -295,7 +295,7 @@ export function Creator() {
                 </dl>
               )}
             </div>
-            <div className="min-h-0 overflow-y-auto p-6">
+            <div key={activeFile} className="animate-fade-in min-h-0 overflow-y-auto p-6">
               <p className="mb-4 font-mono text-xs text-muted-foreground/70">{activeFile}</p>
               {file.error ? (
                 <p className="text-sm text-destructive">{file.error}</p>

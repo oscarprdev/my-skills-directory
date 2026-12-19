@@ -22,13 +22,13 @@ export function SkillDetailView({
   const file = useFileContents(load, selected === "SKILL.md" ? "" : selected);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+    <div className="animate-fade-in grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
       <aside className="lg:sticky lg:top-20 lg:self-start">
         <p className="mb-2 px-2 font-mono text-[11px] text-muted-foreground/70 uppercase">Files</p>
         <FileTree files={skill.files} selected={selected} onSelect={setSelected} />
       </aside>
 
-      <article className="min-w-0 rounded-lg border border-border bg-card p-6 lg:p-8">
+      <article key={selected} className="animate-fade-in min-w-0 rounded-lg border border-border bg-card p-6 lg:p-8">
         <p className="mb-5 font-mono text-xs text-muted-foreground/70">{selected}</p>
         {selected === "SKILL.md" ? (
           <FileContent path="SKILL.md" content={`---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n${skill.body}`} />

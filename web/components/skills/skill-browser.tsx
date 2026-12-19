@@ -57,7 +57,7 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
 
   return (
     <div
-      className="grid gap-8 lg:grid-cols-[13rem_1fr]"
+      className="animate-fade-in grid gap-8 lg:grid-cols-[13rem_1fr]"
       onKeyDown={(e) => {
         if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
           e.preventDefault();

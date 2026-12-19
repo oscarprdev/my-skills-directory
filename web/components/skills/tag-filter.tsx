@@ -39,7 +39,7 @@ export function TagFilter({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} align="start" className="z-30">
-          <Popover.Popup className="w-64 rounded-md border border-input bg-popover shadow-sm">
+          <Popover.Popup className="origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 w-64 rounded-md border border-input bg-popover shadow-sm">
             <div className="border-b border-border p-2">
               <input
                 value={filter}
