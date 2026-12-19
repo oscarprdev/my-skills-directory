@@ -20,7 +20,6 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: string[];
-  tagSuggestions: string[];
 };
 
 type Status =
@@ -29,7 +28,7 @@ type Status =
   | { state: "conflict"; message: string }
   | { state: "error"; message: string };
 
-export function UploadImportDialog({ open, onOpenChange, categories, tagSuggestions }: Props) {
+export function UploadImportDialog({ open, onOpenChange, categories }: Props) {
   // Changing the key remounts the form, which is how "Import more" starts over.
   const [round, setRound] = useState(0);
   return (
@@ -37,7 +36,6 @@ export function UploadImportDialog({ open, onOpenChange, categories, tagSuggesti
       <UploadForm
         key={round}
         categories={categories}
-        tagSuggestions={tagSuggestions}
         onAnother={() => setRound((r) => r + 1)}
       />
     </ImportDialogFrame>
@@ -50,9 +48,8 @@ function formatBytes(bytes: number) {
 
 function UploadForm({
   categories,
-  tagSuggestions,
   onAnother,
-}: Pick<Props, "categories" | "tagSuggestions"> & { onAnother: () => void }) {
+}: Pick<Props, "categories"> & { onAnother: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<PickedSkill[]>([]);
@@ -62,7 +59,6 @@ function UploadForm({
   const [scanning, setScanning] = useState(false);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
   const [overwrite, setOverwrite] = useState(false);
   const [importing, setImporting] = useState(false);
 
@@ -118,7 +114,6 @@ function UploadForm({
           const skill = await api.importUpload(item.files, {
             name: single ? name.trim() : "",
             category,
-            tags,
             overwrite,
           });
           return [item.id, { state: "done", skill }];
@@ -154,7 +149,7 @@ function UploadForm({
     >
       <DialogHeader
         title="Import from your computer"
-        description="Drop one or more skill folders, or a folder that holds several. Each becomes its own skill, with the same category and tags."
+        description="Drop one or more skill folders, or a folder that holds several. Each becomes its own skill, with the same category."
       />
 
       <div className="flex flex-col gap-2">
@@ -246,10 +241,7 @@ function UploadForm({
         onNameChange={setName}
         category={category}
         onCategoryChange={setCategory}
-        tags={tags}
-        onTagsChange={setTags}
         categories={categories}
-        tagSuggestions={tagSuggestions}
         conflict={hasConflict}
         overwrite={overwrite}
         onOverwriteChange={setOverwrite}

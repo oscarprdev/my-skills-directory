@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SkillDetailView } from "@/components/skills/skill-detail";
 import { api, ApiError } from "@/lib/api";
-import { categoryFacets, tagFacets, UNCATEGORIZED } from "@/lib/skills-query";
+import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
@@ -36,7 +36,6 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const categories = categoryFacets(result.all)
     .map((c) => c.name)
     .filter((c) => c !== UNCATEGORIZED);
-  const tags = tagFacets(result.all).map((t) => t.name);
 
   return (
     <>
@@ -46,7 +45,7 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
           <p className="mt-2 max-w-3xl text-pretty text-foreground/80">{result.skill.description}</p>
         )}
       </header>
-      <SkillDetailView skill={result.skill} categories={categories} tagSuggestions={tags} />
+      <SkillDetailView skill={result.skill} categories={categories} />
     </>
   );
 }

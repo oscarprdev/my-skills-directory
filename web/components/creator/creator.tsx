@@ -6,7 +6,7 @@ import { ChatLog } from "@/components/creator/chat-log";
 import { SaveDialog } from "@/components/creator/save-dialog";
 import { FileContent, FileTree, useFileContents } from "@/components/file-viewer";
 import { splitFrontmatter } from "@/components/markdown";
-import { Tag } from "@/components/tag";
+import { CategoryBadge } from "@/components/category-badge";
 import { api, streamMessage, type AgentEvent, type CreatorStatus, type SkillFile, type Suggestion } from "@/lib/api";
 
 const STORAGE_KEY = "skills-directory:creator-session";
@@ -135,7 +135,6 @@ export function Creator() {
   const initialSave: Suggestion = {
     name: suggestion?.name ?? (skillMd.content ? (splitFrontmatter(skillMd.content).name ?? "") : ""),
     category: suggestion?.category ?? "",
-    tags: suggestion?.tags ?? [],
   };
 
   return (
@@ -259,7 +258,7 @@ export function Creator() {
           </div>
           {sessionId && (
             <SaveDialog
-              key={`${initialSave.name}|${initialSave.category}|${initialSave.tags.join(",")}`}
+              key={`${initialSave.name}|${initialSave.category}`}
               sessionId={sessionId}
               initial={initialSave}
               disabled={!hasSkillFile || running}
@@ -281,17 +280,7 @@ export function Creator() {
               {suggestion && (
                 <dl className="mt-5 flex flex-col gap-1 border-t border-border px-2 pt-4 font-mono text-[11px] text-muted-foreground">
                   <dt className="text-muted-foreground/70 uppercase">Suggested category</dt>
-                  <dd className="text-foreground/80">{suggestion.category || "—"}</dd>
-                  {suggestion.tags.length > 0 && (
-                    <>
-                      <dt className="mt-2 text-muted-foreground/70 uppercase">Tags</dt>
-                      <dd className="flex flex-wrap gap-1">
-                        {suggestion.tags.map((t) => (
-                          <Tag key={t}>{t}</Tag>
-                        ))}
-                      </dd>
-                    </>
-                  )}
+                  <dd>{suggestion.category ? <CategoryBadge name={suggestion.category} /> : <span className="text-foreground/80">—</span>}</dd>
                 </dl>
               )}
             </div>

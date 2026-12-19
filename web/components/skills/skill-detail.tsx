@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useCallback, useState } from "react";
+import { CategoryBadge } from "@/components/category-badge";
 import { FileContent, FileTree, useFileContents } from "@/components/file-viewer";
 import { InstallSlip } from "@/components/install-slip";
 import { MetaEditor } from "@/components/skills/meta-editor";
@@ -11,11 +12,9 @@ import { categoryOf, formatDate } from "@/lib/skills-query";
 export function SkillDetailView({
   skill,
   categories,
-  tagSuggestions,
 }: {
   skill: SkillDetail;
   categories: string[];
-  tagSuggestions: string[];
 }) {
   const [selected, setSelected] = useState("SKILL.md");
   const load = useCallback((path: string) => api.getSkillFile(skill.name, path), [skill.name]);
@@ -67,12 +66,14 @@ export function SkillDetailView({
 
         <section className="border-t border-border pt-5">
           <h2 className="mb-3 text-sm font-medium text-foreground">Catalog</h2>
-          <MetaEditor key={`${skill.category}|${skill.tags.join(",")}`} skill={skill} categories={categories} tagSuggestions={tagSuggestions} />
+          <MetaEditor key={skill.category} skill={skill} categories={categories} />
         </section>
 
         <dl className="grid grid-cols-2 gap-y-1 border-t border-border pt-5 font-mono text-xs text-muted-foreground">
           <dt>Category</dt>
-          <dd className="truncate text-right text-foreground/80">{categoryOf(skill)}</dd>
+          <dd className="flex justify-end">
+            <CategoryBadge name={categoryOf(skill)} />
+          </dd>
           <dt>Files</dt>
           <dd className="text-right text-foreground/80 tabular-nums">{skill.fileCount}</dd>
           <dt>Updated</dt>

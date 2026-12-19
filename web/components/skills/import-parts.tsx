@@ -4,7 +4,6 @@ import { Dialog } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import { InstallSlip } from "@/components/install-slip";
-import { TagsInput } from "@/components/tags-input";
 import type { Skill } from "@/lib/api";
 
 export const inputClass =
@@ -44,16 +43,13 @@ export function DialogHeader({ title, description }: { title: string; descriptio
   );
 }
 
-/** Name, category and tags, plus the replace checkbox and error that follow a name conflict. */
+/** Name and category, plus the replace checkbox and error that follow a name conflict. */
 export function ImportMetaFields({
   name,
   onNameChange,
   category,
   onCategoryChange,
-  tags,
-  onTagsChange,
   categories,
-  tagSuggestions,
   conflict,
   overwrite,
   onOverwriteChange,
@@ -65,10 +61,7 @@ export function ImportMetaFields({
   onNameChange: (name: string) => void;
   category: string;
   onCategoryChange: (category: string) => void;
-  tags: string[];
-  onTagsChange: (tags: string[]) => void;
   categories: string[];
-  tagSuggestions: string[];
   conflict: boolean;
   overwrite: boolean;
   onOverwriteChange: (overwrite: boolean) => void;
@@ -105,12 +98,6 @@ export function ImportMetaFields({
           ))}
         </datalist>
       </label>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-tags`} className="text-xs text-muted-foreground">
-          Tags
-        </label>
-        <TagsInput id={`${id}-tags`} value={tags} onChange={onTagsChange} suggestions={tagSuggestions} />
-      </div>
       {conflict && (
         <label className="flex items-center gap-2 text-sm text-foreground/80">
           <input
@@ -146,7 +133,7 @@ export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: 
       ) : (
         <>
           <Dialog.Description className="text-sm text-pretty text-foreground/80">
-            They are in your directory now, with the same category and tags.
+            They are in your directory now, with the same category.
           </Dialog.Description>
           <ul className="max-h-48 overflow-y-auto rounded-md border border-border">
             {skills.map((skill) => (

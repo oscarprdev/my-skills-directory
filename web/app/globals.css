@@ -5,7 +5,7 @@
 /*
   shadcn/ui theme (neutral base, dark). Semantic variables only: components say
   "bg-card" or "text-muted-foreground", never a raw color. The one splash of
-  color is reserved for tags (see .tag-chip below).
+  color is reserved for category badges (see .category-badge below).
 */
 @theme inline {
   --color-background: var(--background);
@@ -101,15 +101,15 @@
   }
 }
 
-/* Tags: each gets a hue from tagStyle(). The only colored thing in the interface. */
+/* Categories: each gets a hue from categoryStyle(). The only colored thing in the interface. */
 @layer components {
-  .tag-chip {
-    background: oklch(0.32 0.06 var(--tag-hue) / 0.55);
-    color: oklch(0.86 0.09 var(--tag-hue));
-    border: 1px solid oklch(0.6 0.1 var(--tag-hue) / 0.3);
+  .category-badge {
+    background: oklch(0.32 0.06 var(--category-hue) / 0.55);
+    color: oklch(0.86 0.09 var(--category-hue));
+    border: 1px solid oklch(0.6 0.1 var(--category-hue) / 0.3);
   }
-  .tag-text {
-    color: oklch(0.82 0.09 var(--tag-hue));
+  .category-dot {
+    background: oklch(0.72 0.12 var(--category-hue));
   }
 }
 

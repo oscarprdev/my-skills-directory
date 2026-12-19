@@ -13,7 +13,6 @@ export type Skill = {
   name: string;
   description: string;
   category: string;
-  tags: string[];
   fileCount: number;
   updatedAt: string;
   install: InstallCommands;
@@ -32,7 +31,13 @@ export type SkillDetail = Skill & {
 export type Suggestion = {
   name: string;
   category: string;
-  tags: string[];
+};
+
+export type Category = {
+  name: string;
+  count: number;
+  skills: string[];
+  install: InstallCommands;
 };
 
 export type AgentEvent = {
@@ -96,11 +101,11 @@ export const api = {
   getSkill: (name: string) => request<SkillDetail>(`/api/skills/${enc(name)}`),
   getSkillFile: (name: string, path: string) =>
     request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`),
-  updateMeta: (name: string, meta: { category: string; tags: string[] }) =>
+  updateMeta: (name: string, meta: { category: string }) =>
     request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
-  importFromGitHub: (body: { url: string; name: string; category: string; tags: string[]; overwrite: boolean }) =>
+  importFromGitHub: (body: { url: string; name: string; category: string; overwrite: boolean }) =>
     request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) }),
-  importUpload: (files: PickedFile[], meta: { name: string; category: string; tags: string[]; overwrite: boolean }) => {
+  importUpload: (files: PickedFile[], meta: { name: string; category: string; overwrite: boolean }) => {
     // Multipart file names lose their folders, so the relative paths travel as a parallel list.
     const form = new FormData();
     for (const { path, file } of files) {
@@ -109,10 +114,10 @@ export const api = {
     }
     form.append("name", meta.name);
     form.append("category", meta.category);
-    for (const tag of meta.tags) form.append("tags", tag);
     form.append("overwrite", String(meta.overwrite));
     return request<Skill>("/api/imports/upload", { method: "POST", body: form });
   },
+  listCategories: () => request<Category[]>("/api/categories"),
   archiveUrl: (name: string) => `${API_URL}/api/skills/${enc(name)}/archive.tar.gz`,
 
   creatorStatus: () => request<CreatorStatus>("/api/creator/status"),

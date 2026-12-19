@@ -12,9 +12,9 @@ const itemClass =
   "flex cursor-default items-center gap-2.5 rounded px-2.5 py-2 text-sm text-foreground/80 outline-none data-[highlighted]:bg-accent data-[highlighted]:text-foreground";
 
 /** The Import button: a menu that opens the dialog for the chosen source. */
-export function ImportMenu({ categories, tagSuggestions }: { categories: string[]; tagSuggestions: string[] }) {
+export function ImportMenu({ categories }: { categories: string[] }) {
   const [source, setSource] = useState<Source | null>(null);
-  const dialogProps = { categories, tagSuggestions };
+  const dialogProps = { categories };
 
   return (
     <>

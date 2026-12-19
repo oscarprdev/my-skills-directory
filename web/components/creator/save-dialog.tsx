@@ -4,7 +4,6 @@ import { Dialog } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { useState } from "react";
 import { InstallSlip } from "@/components/install-slip";
-import { TagsInput } from "@/components/tags-input";
 import { api, ApiError, type Skill, type Suggestion } from "@/lib/api";
 
 export function SaveDialog({
@@ -19,7 +18,6 @@ export function SaveDialog({
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState(initial.category);
-  const [tags, setTags] = useState(initial.tags);
   const [conflict, setConflict] = useState(false);
   const [overwrite, setOverwrite] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +28,6 @@ export function SaveDialog({
     if (next) {
       setName(initial.name);
       setCategory(initial.category);
-      setTags(initial.tags);
       setConflict(false);
       setOverwrite(false);
       setError(null);
@@ -43,7 +40,7 @@ export function SaveDialog({
     setSaving(true);
     setError(null);
     try {
-      setSaved(await api.saveDraft(sessionId, { name: name.trim(), category, tags, overwrite }));
+      setSaved(await api.saveDraft(sessionId, { name: name.trim(), category, overwrite }));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409 && !overwrite) {
         setConflict(true);
@@ -121,12 +118,6 @@ export function SaveDialog({
                   className="h-9 rounded-md border border-transparent bg-muted px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring"
                 />
               </label>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="save-tags" className="text-xs text-muted-foreground">
-                  Tags
-                </label>
-                <TagsInput id="save-tags" value={tags} onChange={setTags} />
-              </div>
               {conflict && (
                 <label className="flex items-center gap-2 text-sm text-foreground/80">
                   <input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} className="accent-primary" />

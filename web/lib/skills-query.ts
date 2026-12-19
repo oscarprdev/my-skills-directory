@@ -13,7 +13,6 @@ export const sortLabels: Record<SortKey, string> = {
 export type SkillQuery = {
   search: string;
   categories: string[];
-  tags: string[];
   sort: SortKey;
 };
 
@@ -23,21 +22,20 @@ export function categoryOf(skill: Skill) {
   return skill.category || UNCATEGORIZED;
 }
 
-/** Every word of the search must appear in the name, description, category or tags. */
+/** Every word of the search must appear in the name, description or category. */
 function matchesSearch(skill: Skill, search: string) {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
-  const haystack = [skill.name, skill.description, skill.category, ...skill.tags].join(" ").toLowerCase();
+  const haystack = [skill.name, skill.description, skill.category].join(" ").toLowerCase();
   return words.every((word) => haystack.includes(word));
 }
 
-/** Categories combine with OR, tags with AND: picking more tags narrows the result. */
+/** Picking several categories shows the skills of any of them. */
 export function filterSkills(skills: Skill[], query: SkillQuery) {
   return skills.filter(
     (skill) =>
       matchesSearch(skill, query.search) &&
-      (query.categories.length === 0 || query.categories.includes(categoryOf(skill))) &&
-      query.tags.every((tag) => skill.tags.includes(tag)),
+      (query.categories.length === 0 || query.categories.includes(categoryOf(skill))),
   );
 }
 
@@ -77,10 +75,6 @@ export function categoryFacets(skills: Skill[]) {
   return countBy(skills.map(categoryOf)).sort((a, b) =>
     a.name === UNCATEGORIZED ? 1 : b.name === UNCATEGORIZED ? -1 : a.name.localeCompare(b.name),
   );
-}
-
-export function tagFacets(skills: Skill[]) {
-  return countBy(skills.flatMap((s) => s.tags));
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });

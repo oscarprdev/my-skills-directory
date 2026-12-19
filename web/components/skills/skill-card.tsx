@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { InstallSlip } from "@/components/install-slip";
-import { Tag } from "@/components/tag";
+import { CategoryBadge } from "@/components/category-badge";
 import type { Skill } from "@/lib/api";
 import { categoryOf, formatDate } from "@/lib/skills-query";
 
-/** A skill card: category and file info, name, description, tags and the install command. */
+/** A skill card: category badge and file info, name, description and the install command. */
 export function SkillCard({ skill }: { skill: Skill }) {
   return (
     <article className="animate-fade-in group relative flex flex-col rounded-lg border border-border bg-card transition-colors hover:border-input hover:bg-accent/40">
       <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-        <span className="truncate uppercase">{categoryOf(skill)}</span>
+        <CategoryBadge name={categoryOf(skill)} />
         <span className="shrink-0">
           {skill.fileCount} {skill.fileCount === 1 ? "file" : "files"} · {formatDate(skill.updatedAt)}
         </span>
@@ -23,13 +23,6 @@ export function SkillCard({ skill }: { skill: Skill }) {
         <p className="line-clamp-3 text-sm text-pretty text-foreground/80">
           {skill.description || <span className="text-muted-foreground/70">No description in SKILL.md.</span>}
         </p>
-        {skill.tags.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-1 pt-1">
-            {skill.tags.map((tag) => (
-              <Tag key={tag}>{tag}</Tag>
-            ))}
-          </div>
-        )}
       </div>
 
       <div className="relative z-10 px-3 pb-3">

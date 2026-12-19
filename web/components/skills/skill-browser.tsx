@@ -1,38 +1,39 @@
 "use client";
 
-import { LayoutGrid, Rows3, Search, X } from "lucide-react";
+import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { CategoryBadge } from "@/components/category-badge";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
-import { TagFilter } from "@/components/skills/tag-filter";
+import { CategoryInstall } from "@/components/skills/category-install";
 import { cn } from "@/lib/cn";
-import { tagStyle } from "@/lib/tag-color";
-import type { Skill } from "@/lib/api";
+import { categoryStyle } from "@/lib/category-color";
+import type { Category, Skill } from "@/lib/api";
 import {
   categoryFacets,
   filterSkills,
   groupByCategory,
   sortSkills,
-  tagFacets,
+  UNCATEGORIZED,
   type SortKey,
 } from "@/lib/skills-query";
 
-export function SkillBrowser({ skills }: { skills: Skill[] }) {
+/** `categoryInstalls` holds the install-all commands the API offers for each category. */
+export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; categoryInstalls: Category[] }) {
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
-  const [tags, setTags] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>("name");
   const [grouped, setGrouped] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const allCategories = useMemo(() => categoryFacets(skills), [skills]);
-  const allTags = useMemo(() => tagFacets(skills), [skills]);
+  const installs = useMemo(() => new Map(categoryInstalls.map((c) => [c.name, c])), [categoryInstalls]);
   const results = useMemo(
-    () => sortSkills(filterSkills(skills, { search, categories, tags, sort }), sort),
-    [skills, search, categories, tags, sort],
+    () => sortSkills(filterSkills(skills, { search, categories, sort }), sort),
+    [skills, search, categories, sort],
   );
   const groups = grouped ? groupByCategory(results) : [{ category: "", skills: results }];
-  const filtering = search !== "" || categories.length > 0 || tags.length > 0;
+  const filtering = search !== "" || categories.length > 0;
 
   function toggleCategory(name: string) {
     setCategories((prev) => (prev.includes(name) ? prev.filter((c) => c !== name) : [...prev, name]));
@@ -41,7 +42,6 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
   function clearAll() {
     setSearch("");
     setCategories([]);
-    setTags([]);
   }
 
   if (skills.length === 0) {
@@ -84,7 +84,12 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
                       : "border-transparent text-foreground/80 hover:bg-accent",
                   )}
                 >
-                  <span className="truncate">{cat.name}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    {cat.name !== UNCATEGORIZED && (
+                      <span style={categoryStyle(cat.name)} className="category-dot size-2 shrink-0 rounded-full" />
+                    )}
+                    <span className="truncate">{cat.name}</span>
+                  </span>
                   <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{cat.count}</span>
                 </button>
               </li>
@@ -102,14 +107,13 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               ref={searchRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search names, descriptions, tags"
+              placeholder="Search names, descriptions, categories"
               className="h-9 w-full rounded-md border border-transparent bg-muted pr-9 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring"
             />
             <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[11px] text-muted-foreground/70">
               /
             </kbd>
           </label>
-          <TagFilter tags={allTags} selected={tags} onChange={setTags} />
           <SortSelect value={sort} onChange={setSort} />
           <div className="flex h-9 items-center rounded-md border border-border bg-card p-0.5" role="group" aria-label="Layout">
             <button
@@ -137,18 +141,11 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
           <span className="tabular-nums">
             {results.length} of {skills.length} skills
           </span>
-          {tags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => setTags(tags.filter((t) => t !== tag))}
-              style={tagStyle(tag)}
-              className="tag-chip inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-[11px] hover:brightness-125"
-            >
-              #{tag}
-              <X className="size-3" aria-label={`Remove ${tag}`} />
-            </button>
-          ))}
+          {!grouped && categories.length === 1 && installs.get(categories[0]) && (
+            <div className="ml-auto">
+              <CategoryInstall category={installs.get(categories[0])!} />
+            </div>
+          )}
           {filtering && (
             <button type="button" onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               Clear filters
@@ -173,11 +170,12 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               <div key={group.category || "all"}>
                 {grouped && (
                   <div className="mb-3 flex items-center gap-3">
-                    <h2 className="rounded-sm border border-input bg-card px-2 py-0.5 font-mono text-xs text-foreground/80 uppercase">
-                      {group.category}
+                    <h2>
+                      <CategoryBadge name={group.category} className="px-2 py-0.5 text-xs" />
                     </h2>
                     <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{group.skills.length}</span>
                     <div className="flex-1 border-t border-border" />
+                    {installs.get(group.category) && <CategoryInstall category={installs.get(group.category)!} />}
                   </div>
                 )}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

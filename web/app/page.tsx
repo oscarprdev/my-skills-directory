@@ -4,7 +4,7 @@ import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { api, ApiError } from "@/lib/api";
-import { categoryFacets, tagFacets, UNCATEGORIZED } from "@/lib/skills-query";
+import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function Home() {
   return (
@@ -14,7 +14,7 @@ export default function Home() {
           <h1 className="text-2xl font-semibold text-balance">Your skills</h1>
           <p className="mt-1 text-sm text-muted-foreground">Find a skill, copy its install command, run it in your project.</p>
         </div>
-        <Suspense fallback={<ImportMenu categories={[]} tagSuggestions={[]} />}>
+        <Suspense fallback={<ImportMenu categories={[]} />}>
           <ImportAction />
         </Suspense>
       </div>
@@ -25,23 +25,26 @@ export default function Home() {
   );
 }
 
-/** The import button, with existing categories and tags offered as suggestions. */
+/** The import button, with existing categories offered as suggestions. */
 async function ImportAction() {
   const skills = await api.listSkills().catch(() => []);
   const categories = categoryFacets(skills)
     .map((c) => c.name)
     .filter((c) => c !== UNCATEGORIZED);
-  const tags = tagFacets(skills).map((t) => t.name);
-  return <ImportMenu categories={categories} tagSuggestions={tags} />;
+  return <ImportMenu categories={categories} />;
 }
 
 async function Skills() {
-  const result = await api.listSkills().then(
-    (skills) => ({ skills, error: null }),
-    (err: unknown) => ({ skills: null, error: err instanceof ApiError ? err.message : "Unexpected error." }),
-  );
+  const [result, categoryInstalls] = await Promise.all([
+    api.listSkills().then(
+      (skills) => ({ skills, error: null }),
+      (err: unknown) => ({ skills: null, error: err instanceof ApiError ? err.message : "Unexpected error." }),
+    ),
+    // The install-all commands are a bonus: the overview still works without them.
+    api.listCategories().catch(() => []),
+  ]);
   if (result.error !== null) return <ApiUnavailable message={result.error} />;
-  return <SkillBrowser skills={result.skills} />;
+  return <SkillBrowser skills={result.skills} categoryInstalls={categoryInstalls} />;
 }
 
 function BrowserSkeleton() {

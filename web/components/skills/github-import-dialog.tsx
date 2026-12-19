@@ -20,10 +20,9 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: string[];
-  tagSuggestions: string[];
 };
 
-export function GitHubImportDialog({ open, onOpenChange, categories, tagSuggestions }: Props) {
+export function GitHubImportDialog({ open, onOpenChange, categories }: Props) {
   // Changing the key remounts the form, which is how "Import another" starts over.
   const [round, setRound] = useState(0);
   return (
@@ -31,7 +30,6 @@ export function GitHubImportDialog({ open, onOpenChange, categories, tagSuggesti
       <GitHubForm
         key={round}
         categories={categories}
-        tagSuggestions={tagSuggestions}
         onAnother={() => setRound((r) => r + 1)}
       />
     </ImportDialogFrame>
@@ -40,14 +38,12 @@ export function GitHubImportDialog({ open, onOpenChange, categories, tagSuggesti
 
 function GitHubForm({
   categories,
-  tagSuggestions,
   onAnother,
-}: Pick<Props, "categories" | "tagSuggestions"> & { onAnother: () => void }) {
+}: Pick<Props, "categories"> & { onAnother: () => void }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
   const [conflict, setConflict] = useState(false);
   const [overwrite, setOverwrite] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +59,7 @@ function GitHubForm({
     setImporting(true);
     setError(null);
     try {
-      const skill = await api.importFromGitHub({ url: url.trim(), name: name.trim(), category, tags, overwrite });
+      const skill = await api.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
       setImported(skill);
       router.refresh();
     } catch (err) {
@@ -115,10 +111,7 @@ function GitHubForm({
         }}
         category={category}
         onCategoryChange={setCategory}
-        tags={tags}
-        onTagsChange={setTags}
         categories={categories}
-        tagSuggestions={tagSuggestions}
         conflict={conflict}
         overwrite={overwrite}
         onOverwriteChange={setOverwrite}
