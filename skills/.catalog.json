@@ -1,0 +1,20 @@
+{
+  "skills": {
+    "conventional-commits": {
+      "category": "Git & Workflow",
+      "tags": ["git", "commits"]
+    },
+    "go-error-handling": {
+      "category": "Go",
+      "tags": ["go", "errors", "review"]
+    },
+    "react-testing-library": {
+      "category": "Frontend",
+      "tags": ["react", "testing"]
+    },
+    "readme-writer": {
+      "category": "Documentation",
+      "tags": ["docs", "onboarding"]
+    }
+  }
+}
