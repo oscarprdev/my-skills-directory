@@ -1,12 +1,12 @@
 # My Skills Directory
 
-Local app to browse, categorize, import and install Claude agent skills. Go API + Next.js UI. Skills are plain folders with a `SKILL.md`.
+Web UI to browse, categorize, import and install Claude agent skills. Next.js app in `web/` that talks to the Go API in the `my-skills-directory-backend` repo. Skills are plain folders with a `SKILL.md`, served by the API.
 
 ## Rules
 
 - Do not write or run behavior tests while implementing. Implement the code, make sure it compiles, and tell the user when it is ready for them to test.
 - Commit in small work units with Conventional Commit messages.
-- Swappable implementations (LLM providers, fetchers, tools) use the Strategy pattern: a shared interface, one type per implementation, injected through constructors.
+- Swappable implementations (fetchers, tools) use the Strategy pattern: a shared interface, one type per implementation, injected through constructors.
 
 ## Skills to read before implementing anything
 
@@ -15,24 +15,16 @@ Local app to browse, categorize, import and install Claude agent skills. Go API 
 | Any task | `implement-task`, `work-unit-commits` |
 | UI in `web/` | `frontend-craft` → `interface-design` and `baseline-ui` |
 | Next.js code | `web/AGENTS.md` and the bundled docs in `web/node_modules/next/dist/docs/` (Next 16, Cache Components on) |
-| Go tests (only when the user asks for them) | `go-testing` |
 
 ## Structure
 
 ```
-backend/                     Go API (go.mod pins toolchain go1.27.5)
-  cmd/server/                entrypoint, wiring, provider selection
-  internal/config/           env + .env loading
-  internal/fsutil/           safe path joins, file listing
-  internal/skills/           read skill folders, parse SKILL.md, publish drafts
-  internal/catalog/          category per skill (skills/.catalog.json)
-  internal/install/          install commands, install.sh, tar.gz archives
-  internal/importer/         Source interface; GitHub download and browser folder upload staging
-  internal/httpapi/          chi router and handlers (/api/skills, /api/categories, /api/imports)
-web/                         Next.js UI (overview grid, skill detail)
-skills/                      the skills this directory serves
+web/                         Next.js UI
+  app/                       routes (overview grid, skill detail)
+  components/                UI components; `components/skills/` holds the skill-specific ones
+  lib/api.ts                 typed client for the API, reads NEXT_PUBLIC_API_URL
 ```
 
 ## Run
 
-`cp .env.example .env`, then `make install` and `make dev` (API on :8787, UI on :3000).
+Start the API from the backend repo (`make dev` there, on :8787), then here `cp .env.example .env`, `make install` and `make dev` (UI on :3000).

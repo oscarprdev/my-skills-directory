@@ -1,11 +1,7 @@
 # Local state
 .env
-.data/
 .DS_Store
 *.log
-
-# Go
-backend/bin/
 
 # Next.js
 node_modules/

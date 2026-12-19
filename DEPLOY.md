@@ -1,62 +1,21 @@
 # Deployment Guide
 
-Backend deploys to Railway. Frontend deploys to Vercel.
+The UI deploys to Vercel. The API deploys separately from the [my-skills-directory-backend](https://github.com/oscarprdev/my-skills-directory-backend) repo (Railway).
 
-## Backend (Railway)
+## Vercel
 
-1. Sign up at [railway.app](https://railway.app) and connect your GitHub account
-2. Create a new project from your repo
-3. Create a service from `backend/` directory
-4. Railway finds `backend/railway.json` and uses `Dockerfile.backend`
-5. Set env: `GITHUB_TOKEN` (optional, for higher GitHub rate limits and private repo access)
-6. Deploy
+1. Create a project from this repo
+2. Set **Root Directory** to `web/`
+3. Set env `NEXT_PUBLIC_API_URL` to the API domain, e.g. `https://my-skills-directory-production.up.railway.app`
+4. Deploy
 
-Railway assigns a domain like `api-prod.railway.app`.
-
-## Frontend (Vercel)
-
-1. Sign up at [vercel.com](https://vercel.com) and connect your GitHub account
-2. Create a new project from your repo
-3. Set **Root Directory** to `web/`
-4. Set env: `NEXT_PUBLIC_API_URL` → your Railway backend domain (e.g., `https://api-prod.railway.app`)
-5. Deploy
-
-Vercel assigns a domain like `my-skills-directory.vercel.app`.
-
-## After Deployment
-
-- **Frontend:** Visit your Vercel domain
-- **API:** Available at your Railway domain (e.g., `https://api-prod.railway.app/api/skills`)
-
-## Environment Variables Reference
-
-### Backend (Go)
-- `GITHUB_TOKEN` – Optional. Raises GitHub rate limit and allows private repo access
-- `PORT` – Server port (default: `8787`)
-- `PUBLIC_URL` – Base URL baked into install commands (default: `http://localhost:8787`)
-- `SKILLS_DIR` – Skill folder (default: `../skills`)
-- `CATALOG_PATH` – Catalog file (default: `$SKILLS_DIR/.catalog.json`)
-- `ALLOWED_ORIGIN` – CORS origins for the UI (comma separated, default: `http://localhost:3000`)
-
-### Frontend (Next.js)
-- `NEXT_PUBLIC_API_URL` – Backend URL (required on Vercel, so frontend knows where to call)
+Then add the Vercel domain (e.g. `https://my-skills-directory.vercel.app`) to `ALLOWED_ORIGIN` on the API, or writes from the browser (category changes, imports) fail with "Cannot reach the API".
 
 ## Updating
 
-**Backend:** Push to `main` → Railway auto-redeploys
-
-**Frontend:** Push to `main` → Vercel auto-redeploys
-
-**Skills:** Commit `skills/` folder and push → Railway redeploys with new skills:
-```bash
-git add skills/
-git commit -m "add: skill-name"
-git push origin main
-```
+Push to `main` → Vercel auto-redeploys. `NEXT_PUBLIC_*` variables are baked in at build time, so changing one needs a redeploy.
 
 ## Troubleshooting
 
-- **Backend won't build:** Ensure `go.mod` has correct Go version pinned
-- **Frontend 502 error:** Check that `NEXT_PUBLIC_API_URL` matches your Railway backend domain exactly
-- **Skills not showing:** Backend expects `skills/` folder with `.catalog.json` and skill subdirectories
-- **Frontend can't reach API:** Verify `NEXT_PUBLIC_API_URL` is set in Vercel environment
+- **"Backend not running" on every page:** `NEXT_PUBLIC_API_URL` is missing or wrong in Vercel, or the API is down. Open `<api>/api/skills` in the browser to tell them apart.
+- **Pages load but imports or category changes fail:** CORS. The API's `ALLOWED_ORIGIN` must match this deployment's origin exactly (scheme, host, no trailing slash).

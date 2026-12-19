@@ -1,18 +1,18 @@
 # My Skills Directory
 
-A local directory for Claude agent skills: browse them in a grid grouped by category, filter and search them, import skills from your computer or GitHub, and install any skill into a project with one command.
+A directory for Claude agent skills: browse them in a grid grouped by category, filter and search them, import skills from your computer or GitHub, and install any skill into a project with one command.
+
+This repo is the Next.js UI. The Go API that stores and serves the skills lives in [my-skills-directory-backend](https://github.com/oscarprdev/my-skills-directory-backend).
 
 ## Quick start
 
-Requirements: Go 1.21+ (it downloads the pinned go1.27.5 toolchain automatically), Node 20+ and pnpm.
+Requirements: Node 20+ and pnpm, plus the API running (see the backend repo, `make dev` there starts it on `http://localhost:8787`).
 
 ```bash
 cp .env.example .env
 make install
-make dev                    # API on http://localhost:8787, UI on http://localhost:3000
+make dev                    # UI on http://localhost:3000
 ```
-
-Run them separately with `make api` and `make web`.
 
 ## Features
 
@@ -32,62 +32,26 @@ curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh
 
 # into ~/.claude/skills/<name>, for every project
 curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --global
-
-# elsewhere, replacing an existing copy
-curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --dir .agents/skills --force
 ```
 
 ## Configuration
 
-All settings live in `.env` (see `.env.example`).
-
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `GITHUB_TOKEN` | empty | Optional. Raises the GitHub rate limit (60 requests/hour without it) and allows private repos |
-| `SKILLS_DIR` | `../skills` | Folder with one sub-folder per skill. Point it at `~/.claude/skills` to browse your own |
-| `CATALOG_PATH` | `$SKILLS_DIR/.catalog.json` | Where categories are stored |
-| `PUBLIC_URL` | `http://localhost:8787` | Base URL baked into install commands |
-| `PORT` | `8787` | API port |
-| `ALLOWED_ORIGIN` | `http://localhost:3000` | Extra CORS origins for the UI (comma separated). Any localhost port is always allowed |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8787` | API URL the UI calls |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8787` | API URL the UI calls. A bare host gets `https://` added |
 
-Relative paths resolve from `backend/`.
-
-## How skills are stored
-
-A skill is a folder with a `SKILL.md` whose frontmatter has `name` and `description`. The category lives in the catalog file, not in SKILL.md, so skills stay portable.
-
-```
-skills/
-  .catalog.json
-  readme-writer/
-    SKILL.md
-    assets/README.template.md
-    scripts/check-readme.sh
-```
+Locally it is read from `.env` through the Makefile. On Vercel set it in the project environment.
 
 ## Architecture
 
-The Go API (`backend/`) reads skill folders, serves files, tarballs and install scripts.
-
-The UI (`web/`) is Next.js 16 with Cache Components. Pages fetch from the API on the server inside `Suspense`, interactive parts are client components.
-
-| Endpoint | Purpose |
-|----------|---------|
-| `GET /api/skills` | List skills with category and install commands |
-| `GET /api/skills/{name}` | Skill with SKILL.md body and file list |
-| `GET /api/skills/{name}/files/{path}` | Raw file |
-| `PATCH /api/skills/{name}/meta` | Set the category |
-| `GET /api/skills/{name}/install.sh` | Install script |
-| `GET /api/skills/{name}/archive.tar.gz` | Skill tarball |
-| `GET /api/categories` | Categories with their skills and install-all commands |
-| `GET /api/categories/{name}/install.sh` | Script that installs every skill of a category (skips ones already installed unless `--force`) |
-| `POST /api/imports/github` | Download a skill folder from a GitHub link and publish it |
-| `POST /api/imports/upload` | Publish a skill folder uploaded from the browser (multipart: `files`, `paths`, plus name, category, overwrite) |
+Next.js 16 with Cache Components. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call the API from the browser, so the API must allow this origin in its `ALLOWED_ORIGIN`.
 
 ## Development
 
 ```bash
-make test-api   # go vet + go test
-make test-web   # eslint + next build
+make test   # eslint + next build
 ```
+
+## Deployment
+
+See [DEPLOY.md](DEPLOY.md) for Vercel.
