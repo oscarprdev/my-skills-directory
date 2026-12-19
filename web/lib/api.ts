@@ -2,7 +2,13 @@
 
 import type { PickedFile } from "@/lib/skill-folders";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
+// A bare host (as Railway shows it) has no scheme and makes fetch throw, so default it to https.
+function normalizeApiUrl(raw: string): string {
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return url.replace(/\/$/, "");
+}
+
+export const API_URL = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787");
 
 export type InstallCommands = {
   project: string;
