@@ -189,13 +189,15 @@ function UploadForm({
           ) : (
             <FolderUp className="size-5 text-muted-foreground" />
           )}
-          <p className="text-sm text-foreground/80">{scanning ? "Reading folders…" : "Drop skill folders here"}</p>
+          <p className="text-sm text-foreground/80">
+            {scanning ? "Reading folders…" : "Drop several skill folders here"}
+          </p>
           <button type="button" onClick={() => inputRef.current?.click()} className={secondaryButtonClass}>
-            Browse for a folder
+            {items.length > 0 ? "Add another folder" : "Browse for a folder"}
           </button>
           <p className="max-w-xs text-[11px] text-pretty text-muted-foreground/70">
-            Dropping never asks for confirmation. Browsing does: that prompt comes from your browser and can&apos;t be
-            turned off.
+            Browsers only let you pick one folder at a time. To add many at once, select them in Finder and drop them
+            here, or browse for the folder that contains them all. Dropping never shows the browser&apos;s confirmation.
           </p>
         </div>
         {notice && <p className="text-xs text-pretty text-destructive">{notice}</p>}
