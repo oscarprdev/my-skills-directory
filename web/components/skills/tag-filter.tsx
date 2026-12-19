@@ -26,30 +26,30 @@ export function TagFilter({
     <Popover.Root>
       <Popover.Trigger
         className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-md border border-rule bg-card px-3 text-sm text-ink-2 hover:border-rule-strong data-[popup-open]:border-rule-strong",
-          selected.length > 0 && "border-stamp/40 text-ink",
+          "inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-foreground/80 hover:bg-accent data-[popup-open]:bg-accent",
+          selected.length > 0 && "border-input text-foreground",
         )}
       >
         Tags
         {selected.length > 0 && (
-          <span className="rounded-sm bg-stamp px-1.5 font-mono text-[11px] text-card tabular-nums">{selected.length}</span>
+          <span className="rounded-sm bg-primary px-1.5 font-mono text-[11px] text-primary-foreground tabular-nums">{selected.length}</span>
         )}
-        <ChevronDown className="size-3.5 text-ink-3" />
+        <ChevronDown className="size-3.5 text-muted-foreground" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} align="start" className="z-30">
-          <Popover.Popup className="w-64 rounded-md border border-rule-strong bg-card-raised shadow-sm">
-            <div className="border-b border-rule p-2">
+          <Popover.Popup className="w-64 rounded-md border border-input bg-popover shadow-sm">
+            <div className="border-b border-border p-2">
               <input
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder="Filter tags"
                 aria-label="Filter tags"
-                className="h-8 w-full rounded bg-inset px-2 text-sm text-ink outline-none placeholder:text-ink-4"
+                className="h-8 w-full rounded bg-muted px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
               />
             </div>
             <ul className="max-h-72 overflow-y-auto p-1">
-              {visible.length === 0 && <li className="px-2 py-3 text-sm text-ink-4">No tags match.</li>}
+              {visible.length === 0 && <li className="px-2 py-3 text-sm text-muted-foreground/70">No tags match.</li>}
               {visible.map((tag) => {
                 const active = selected.includes(tag.name);
                 return (
@@ -59,31 +59,31 @@ export function TagFilter({
                       onClick={() => toggle(tag.name)}
                       aria-pressed={active}
                       className={cn(
-                        "flex w-full items-center justify-between rounded px-2 py-1.5 text-left font-mono text-xs text-ink-2 hover:bg-rule-soft",
-                        active && "bg-stamp-wash text-ink",
+                        "flex w-full items-center justify-between rounded px-2 py-1.5 text-left font-mono text-xs text-foreground/80 hover:bg-accent",
+                        active && "bg-accent text-foreground",
                       )}
                     >
                       <span className="flex items-center gap-2">
                         <span
                           className={cn(
-                            "size-3 rounded-sm border border-rule-strong",
-                            active && "border-stamp bg-stamp",
+                            "size-3 rounded-sm border border-input",
+                            active && "border-foreground bg-primary",
                           )}
                         />
                         #{tag.name}
                       </span>
-                      <span className="text-ink-4 tabular-nums">{tag.count}</span>
+                      <span className="text-muted-foreground/70 tabular-nums">{tag.count}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
             {selected.length > 0 && (
-              <div className="border-t border-rule p-1">
+              <div className="border-t border-border p-1">
                 <button
                   type="button"
                   onClick={() => onChange([])}
-                  className="w-full rounded px-2 py-1.5 text-left text-xs text-ink-3 hover:bg-rule-soft hover:text-ink"
+                  className="w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   Clear tags
                 </button>

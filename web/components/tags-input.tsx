@@ -31,15 +31,15 @@ export function TagsInput({
   }
 
   return (
-    <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-transparent bg-inset px-1.5 py-1 focus-within:border-rule-strong">
+    <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-transparent bg-muted px-1.5 py-1 focus-within:border-ring">
       {value.map((tag) => (
-        <span key={tag} className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 font-mono text-[11px] text-ink-2">
+        <span key={tag} className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 font-mono text-[11px] text-foreground/80">
           #{tag}
           <button
             type="button"
             onClick={() => onChange(value.filter((t) => t !== tag))}
             aria-label={`Remove tag ${tag}`}
-            className="text-ink-4 hover:text-ink"
+            className="text-muted-foreground/70 hover:text-foreground"
           >
             <X className="size-3" />
           </button>
@@ -63,7 +63,7 @@ export function TagsInput({
         }}
         onBlur={() => draft.trim() && add(draft)}
         placeholder={value.length === 0 ? "Add tags" : ""}
-        className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm text-ink outline-none placeholder:text-ink-4"
+        className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
       />
       {listId && (
         <datalist id={listId}>

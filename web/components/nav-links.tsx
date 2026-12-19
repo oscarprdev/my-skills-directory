@@ -25,8 +25,8 @@ export function NavLinks({ pathname = null }: { pathname?: string | null }) {
           className={cn(
             "flex items-center border-b-2 px-3 text-sm transition-colors",
             isActive(pathname, link.href)
-              ? "border-stamp text-ink"
-              : "border-transparent text-ink-3 hover:text-ink-2",
+              ? "border-foreground text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground/80",
           )}
         >
           {link.label}

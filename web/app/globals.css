@@ -1,50 +1,88 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 /*
-  Card catalog: warm paper, typewriter ink, one library-green stamp.
-  Depth comes from hairline ink rules, never shadows.
+  shadcn/ui theme (neutral base, dark). Semantic variables only: components say
+  "bg-card" or "text-muted-foreground", never a raw color. The one splash of
+  color is reserved for tags (see .tag-chip below).
 */
-@theme {
-  --color-paper: #f3eee3;
-  --color-card: #faf7f0;
-  --color-card-raised: #fdfbf6;
-  --color-inset: #ebe4d6;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  --color-ink: #1d1b18;
-  --color-ink-2: #48443d;
-  --color-ink-3: #777165;
-  --color-ink-4: #a49d8f;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-rule-soft: rgb(29 27 24 / 0.07);
-  --color-rule: rgb(29 27 24 / 0.13);
-  --color-rule-strong: rgb(29 27 24 / 0.24);
-
-  --color-stamp: #2e5b4e;
-  --color-stamp-hover: #244a3f;
-  --color-stamp-wash: rgb(46 91 78 / 0.1);
-  --color-redline: #b4533e;
-
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --animate-fade-in: fade-in 200ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.18 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.235 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
 }
 
-::selection {
-  background: var(--color-stamp-wash);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-stamp);
-  outline-offset: 2px;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  ::selection {
+    background: oklch(1 0 0 / 20%);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Rendered SKILL.md and draft previews */
 .prose-catalog {
-  color: var(--color-ink-2);
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
   line-height: 1.65;
   font-size: 0.9375rem;
   text-wrap: pretty;
@@ -56,7 +94,7 @@ html {
 .prose-catalog h2,
 .prose-catalog h3,
 .prose-catalog h4 {
-  color: var(--color-ink);
+  color: var(--foreground);
   font-weight: 600;
   line-height: 1.3;
   text-wrap: balance;
@@ -69,15 +107,20 @@ html {
 .prose-catalog h2 {
   font-size: 1.15rem;
   padding-bottom: 0.35em;
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--border);
 }
 .prose-catalog h3 {
   font-size: 1rem;
 }
 .prose-catalog a {
-  color: var(--color-stamp);
+  color: var(--foreground);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--input);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease-out;
+}
+.prose-catalog a:hover {
+  text-decoration-color: var(--foreground);
 }
 .prose-catalog ul,
 .prose-catalog ol {
@@ -95,15 +138,15 @@ html {
 .prose-catalog code {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: var(--color-inset);
-  border-radius: 3px;
+  background: var(--muted);
+  border-radius: 4px;
   padding: 0.1em 0.35em;
 }
 .prose-catalog pre {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  background: var(--color-inset);
-  border: 1px solid var(--color-rule-soft);
+  background: var(--muted);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.9rem 1rem;
   overflow-x: auto;
@@ -121,17 +164,17 @@ html {
 }
 .prose-catalog th,
 .prose-catalog td {
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--border);
   padding: 0.45rem 0.6rem;
   text-align: left;
   vertical-align: top;
 }
 .prose-catalog th {
-  color: var(--color-ink);
+  color: var(--foreground);
   font-weight: 600;
 }
 .prose-catalog blockquote {
-  border-left: 2px solid var(--color-rule-strong);
+  border-left: 2px solid var(--input);
   padding-left: 0.9rem;
-  color: var(--color-ink-3);
+  color: var(--muted-foreground);
 }

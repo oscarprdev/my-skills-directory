@@ -10,7 +10,7 @@ import { categoryFacets, tagFacets, UNCATEGORIZED } from "@/lib/skills-query";
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
     <main className="mx-auto w-full max-w-7xl px-6 py-8">
-      <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
+      <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         All skills
       </Link>
@@ -41,9 +41,9 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   return (
     <>
       <header className="mb-8">
-        <h1 className="font-mono text-2xl font-medium text-balance text-ink">{result.skill.name}</h1>
+        <h1 className="font-mono text-2xl font-medium text-balance text-foreground">{result.skill.name}</h1>
         {result.skill.description && (
-          <p className="mt-2 max-w-3xl text-pretty text-ink-2">{result.skill.description}</p>
+          <p className="mt-2 max-w-3xl text-pretty text-foreground/80">{result.skill.description}</p>
         )}
       </header>
       <SkillDetailView skill={result.skill} categories={categories} tagSuggestions={tags} />
@@ -54,12 +54,12 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
 function DetailSkeleton() {
   return (
     <div>
-      <div className="h-8 w-64 rounded bg-inset" />
-      <div className="mt-3 h-4 w-2/3 rounded bg-inset" />
+      <div className="h-8 w-64 rounded bg-muted" />
+      <div className="mt-3 h-4 w-2/3 rounded bg-muted" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
-        <div className="h-40 rounded bg-inset" />
-        <div className="h-96 rounded-lg border border-rule bg-card" />
-        <div className="h-64 rounded bg-inset" />
+        <div className="h-40 rounded bg-muted" />
+        <div className="h-96 rounded-lg border border-border bg-card" />
+        <div className="h-64 rounded bg-muted" />
       </div>
     </div>
   );

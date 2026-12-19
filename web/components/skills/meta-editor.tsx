@@ -49,13 +49,13 @@ export function MetaEditor({
       }}
     >
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs text-ink-3">Category</span>
+        <span className="text-xs text-muted-foreground">Category</span>
         <input
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           list="category-options"
           placeholder="Uncategorized"
-          className="h-9 rounded-md border border-transparent bg-inset px-2.5 text-sm text-ink outline-none placeholder:text-ink-4 focus:border-rule-strong"
+          className="h-9 rounded-md border border-transparent bg-muted px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring"
         />
         <datalist id="category-options">
           {categories.map((c) => (
@@ -64,16 +64,16 @@ export function MetaEditor({
         </datalist>
       </label>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="skill-tags" className="text-xs text-ink-3">
+        <label htmlFor="skill-tags" className="text-xs text-muted-foreground">
           Tags
         </label>
         <TagsInput id="skill-tags" value={tags} onChange={setTags} suggestions={tagSuggestions} />
       </div>
-      {error && <p className="text-xs text-redline">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
       <button
         type="submit"
         disabled={!dirty || saving}
-        className="h-8 rounded-md bg-stamp text-sm font-medium text-card hover:bg-stamp-hover disabled:cursor-not-allowed disabled:bg-ink-4/40 disabled:text-ink-3"
+        className="h-8 rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/80 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
       >
         {saving ? "Saving…" : saved ? "Saved" : "Save metadata"}
       </button>

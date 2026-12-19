@@ -4,11 +4,11 @@ import { ActiveNavLinks, NavLinks } from "@/components/nav-links";
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-rule bg-paper/95">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/95">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-8 px-6">
         <Link href="/" className="flex items-baseline gap-2">
-          <span className="font-mono text-sm font-medium text-ink">skills/</span>
-          <span className="text-sm text-ink-3">directory</span>
+          <span className="font-mono text-sm font-medium text-foreground">skills/</span>
+          <span className="text-sm text-muted-foreground">directory</span>
         </Link>
         {/* The active link depends on the URL, which is only known at request time. */}
         <Suspense fallback={<NavLinks />}>

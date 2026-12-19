@@ -52,9 +52,9 @@ export function ChatLog({ events, running }: { events: AgentEvent[]; running: bo
         switch (item.kind) {
           case "user":
             return (
-              <li key={i} className="ml-8 rounded-lg border border-rule bg-card-raised px-4 py-3">
-                <p className="mb-1 font-mono text-[11px] text-ink-4 uppercase">You</p>
-                <p className="text-sm whitespace-pre-wrap text-ink">{item.text}</p>
+              <li key={i} className="ml-8 rounded-lg border border-border bg-popover px-4 py-3">
+                <p className="mb-1 font-mono text-[11px] text-muted-foreground/70 uppercase">You</p>
+                <p className="text-sm whitespace-pre-wrap text-foreground">{item.text}</p>
               </li>
             );
           case "text":
@@ -65,7 +65,7 @@ export function ChatLog({ events, running }: { events: AgentEvent[]; running: bo
             );
           case "error":
             return (
-              <li key={i} className="flex gap-2 rounded-md border border-redline/30 bg-redline/5 px-3 py-2 text-sm text-redline">
+              <li key={i} className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                 <span className="text-pretty">{item.text}</span>
               </li>
@@ -73,19 +73,19 @@ export function ChatLog({ events, running }: { events: AgentEvent[]; running: bo
           case "tool":
             return (
               <li key={i} className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-2 font-mono text-xs text-ink-3">
-                  {item.status === "running" && <Loader2 className="size-3.5 animate-spin text-ink-4" />}
-                  {item.status === "ok" && <Check className="size-3.5 text-stamp" />}
-                  {item.status === "failed" && <X className="size-3.5 text-redline" />}
+                <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                  {item.status === "running" && <Loader2 className="size-3.5 animate-spin text-muted-foreground/70" />}
+                  {item.status === "ok" && <Check className="size-3.5 text-foreground" />}
+                  {item.status === "failed" && <X className="size-3.5 text-destructive" />}
                   <span className="truncate">{item.label}</span>
                 </div>
-                {item.detail && <p className="pl-5.5 font-mono text-[11px] text-redline/80">{item.detail}</p>}
+                {item.detail && <p className="pl-5.5 font-mono text-[11px] text-destructive/80">{item.detail}</p>}
               </li>
             );
         }
       })}
       {running && items.at(-1)?.kind !== "tool" && (
-        <li className="flex items-center gap-2 font-mono text-xs text-ink-4">
+        <li className="flex items-center gap-2 font-mono text-xs text-muted-foreground/70">
           <Loader2 className="size-3.5 animate-spin" />
           Thinking
         </li>

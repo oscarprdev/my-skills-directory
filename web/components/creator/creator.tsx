@@ -140,13 +140,13 @@ export function Creator() {
   return (
     <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Conversation */}
-      <section className="flex min-h-0 flex-col border-rule lg:border-r">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-rule px-5">
+      <section className="flex min-h-0 flex-col border-border lg:border-r">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-5">
           <h1 className="text-sm font-medium">Skill creator</h1>
           <button
             type="button"
             onClick={() => void newDraft()}
-            className="inline-flex items-center gap-1.5 text-xs text-ink-3 hover:text-ink"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <Plus className="size-3.5" />
             New draft
@@ -155,7 +155,7 @@ export function Creator() {
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
           {status && !status.enabled && (
-            <div className="mb-4 rounded-md border border-redline/30 bg-redline/5 px-3 py-2 text-sm text-pretty text-redline">
+            <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-pretty text-destructive">
               The agent is off. Add <code className="font-mono">ANTHROPIC_API_KEY</code> to <code className="font-mono">.env</code> and
               restart the API.
             </div>
@@ -163,8 +163,8 @@ export function Creator() {
           {events.length === 0 ? (
             <div className="flex flex-col gap-4">
               <div>
-                <p className="font-medium text-ink">Describe the skill you need</p>
-                <p className="mt-1 text-sm text-pretty text-ink-3">
+                <p className="font-medium text-foreground">Describe the skill you need</p>
+                <p className="mt-1 text-sm text-pretty text-muted-foreground">
                   Paste links to documentation and the agent reads them before writing. It builds SKILL.md plus any
                   references, scripts or templates the skill needs.
                 </p>
@@ -175,7 +175,7 @@ export function Creator() {
                     <button
                       type="button"
                       onClick={() => setInput(example)}
-                      className="w-full rounded-md border border-dashed border-rule-strong px-3 py-2 text-left text-sm text-pretty text-ink-2 hover:border-stamp/50 hover:bg-card"
+                      className="w-full rounded-md border border-dashed border-input px-3 py-2 text-left text-sm text-pretty text-foreground/80 hover:bg-accent"
                     >
                       {example}
                     </button>
@@ -190,19 +190,19 @@ export function Creator() {
         </div>
 
         <form
-          className="shrink-0 border-t border-rule p-4"
+          className="shrink-0 border-t border-border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             void send(input);
           }}
         >
-          {error && <p className="mb-2 text-xs text-redline">{error}</p>}
+          {error && <p className="mb-2 text-xs text-destructive">{error}</p>}
           {urls.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1">
               {urls.map((url) => (
                 <span
                   key={url}
-                  className="inline-flex max-w-full items-center gap-1 rounded-sm bg-stamp-wash px-1.5 py-0.5 font-mono text-[11px] text-stamp"
+                  className="inline-flex max-w-full items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] text-foreground"
                 >
                   <Link2 className="size-3 shrink-0" />
                   <span className="truncate">{url.replace(/^https?:\/\//, "")}</span>
@@ -210,7 +210,7 @@ export function Creator() {
               ))}
             </div>
           )}
-          <div className="flex items-end gap-2 rounded-lg border border-rule bg-card p-2 focus-within:border-rule-strong">
+          <div className="flex items-end gap-2 rounded-lg border border-border bg-card p-2 focus-within:border-ring">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -223,14 +223,14 @@ export function Creator() {
               rows={3}
               placeholder="A skill for… Paste documentation URLs here."
               aria-label="Message the skill creator"
-              className="max-h-48 min-h-16 flex-1 resize-none bg-transparent px-1 text-sm text-ink outline-none placeholder:text-ink-4"
+              className="max-h-48 min-h-16 flex-1 resize-none bg-transparent px-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
             />
             {running ? (
               <button
                 type="button"
                 onClick={() => abortRef.current?.abort()}
                 aria-label="Stop the agent"
-                className="inline-flex size-8 items-center justify-center rounded-md border border-rule-strong text-ink-2 hover:text-ink"
+                className="inline-flex size-8 items-center justify-center rounded-md border border-input text-foreground/80 hover:text-foreground"
               >
                 <Square className="size-3.5" />
               </button>
@@ -239,22 +239,22 @@ export function Creator() {
                 type="submit"
                 disabled={!input.trim() || !sessionId}
                 aria-label="Send"
-                className="inline-flex size-8 items-center justify-center rounded-md bg-stamp text-card hover:bg-stamp-hover disabled:bg-ink-4/40"
+                className="inline-flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/80 disabled:bg-muted"
               >
                 <ArrowUp className="size-4" />
               </button>
             )}
           </div>
-          <p className="mt-1.5 text-[11px] text-ink-4">Enter to send, Shift+Enter for a new line.</p>
+          <p className="mt-1.5 text-[11px] text-muted-foreground/70">Enter to send, Shift+Enter for a new line.</p>
         </form>
       </section>
 
       {/* Draft */}
       <section className="flex min-h-0 flex-col bg-card/40">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-rule px-5">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-5">
           <div className="flex items-baseline gap-2">
             <h2 className="text-sm font-medium">Draft</h2>
-            {initialSave.name && <span className="font-mono text-xs text-ink-3">{initialSave.name}</span>}
+            {initialSave.name && <span className="font-mono text-xs text-muted-foreground">{initialSave.name}</span>}
           </div>
           {sessionId && (
             <SaveDialog
@@ -269,35 +269,35 @@ export function Creator() {
         {files.length === 0 ? (
           <div className="flex flex-1 items-center justify-center p-8">
             <div className="max-w-xs text-center">
-              <p className="font-mono text-xs text-ink-4 uppercase">Empty draft</p>
-              <p className="mt-2 text-sm text-pretty text-ink-3">Files appear here as the agent writes them.</p>
+              <p className="font-mono text-xs text-muted-foreground/70 uppercase">Empty draft</p>
+              <p className="mt-2 text-sm text-pretty text-muted-foreground">Files appear here as the agent writes them.</p>
             </div>
           </div>
         ) : (
           <div className="grid min-h-0 flex-1 md:grid-cols-[13rem_minmax(0,1fr)]">
-            <div className="overflow-y-auto border-rule p-3 md:border-r">
+            <div className="overflow-y-auto border-border p-3 md:border-r">
               <FileTree files={files} selected={activeFile} onSelect={setSelected} />
               {suggestion && (
-                <dl className="mt-5 flex flex-col gap-1 border-t border-rule px-2 pt-4 font-mono text-[11px] text-ink-3">
-                  <dt className="text-ink-4 uppercase">Suggested drawer</dt>
-                  <dd className="text-ink-2">{suggestion.category || "—"}</dd>
+                <dl className="mt-5 flex flex-col gap-1 border-t border-border px-2 pt-4 font-mono text-[11px] text-muted-foreground">
+                  <dt className="text-muted-foreground/70 uppercase">Suggested category</dt>
+                  <dd className="text-foreground/80">{suggestion.category || "—"}</dd>
                   {suggestion.tags.length > 0 && (
                     <>
-                      <dt className="mt-2 text-ink-4 uppercase">Tags</dt>
-                      <dd className="text-ink-2">{suggestion.tags.map((t) => `#${t}`).join(" ")}</dd>
+                      <dt className="mt-2 text-muted-foreground/70 uppercase">Tags</dt>
+                      <dd className="text-foreground/80">{suggestion.tags.map((t) => `#${t}`).join(" ")}</dd>
                     </>
                   )}
                 </dl>
               )}
             </div>
             <div className="min-h-0 overflow-y-auto p-6">
-              <p className="mb-4 font-mono text-xs text-ink-4">{activeFile}</p>
+              <p className="mb-4 font-mono text-xs text-muted-foreground/70">{activeFile}</p>
               {file.error ? (
-                <p className="text-sm text-redline">{file.error}</p>
+                <p className="text-sm text-destructive">{file.error}</p>
               ) : file.loading ? (
                 <div className="flex flex-col gap-2">
-                  <div className="h-4 w-1/2 rounded bg-inset" />
-                  <div className="h-3 w-full rounded bg-inset" />
+                  <div className="h-4 w-1/2 rounded bg-muted" />
+                  <div className="h-3 w-full rounded bg-muted" />
                 </div>
               ) : (
                 <FileContent path={activeFile} content={file.content ?? ""} />

@@ -12,7 +12,7 @@ export default function Home() {
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-balance">Your skills</h1>
-          <p className="mt-1 text-sm text-ink-3">Find a skill, copy its install command, run it in your project.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Find a skill, copy its install command, run it in your project.</p>
         </div>
         <Suspense fallback={<ImportDialog categories={[]} tagSuggestions={[]} />}>
           <ImportAction />
@@ -49,11 +49,11 @@ function BrowserSkeleton() {
     <div className="grid gap-8 lg:grid-cols-[13rem_1fr]">
       <div className="hidden flex-col gap-2 lg:flex">
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="h-7 rounded bg-inset" />
+          <div key={i} className="h-7 rounded bg-muted" />
         ))}
       </div>
       <div>
-        <div className="h-9 rounded-md bg-inset" />
+        <div className="h-9 rounded-md bg-muted" />
         <div className="mt-11 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <SkillCardSkeleton key={i} />

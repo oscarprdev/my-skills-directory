@@ -45,9 +45,9 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
 
   if (skills.length === 0) {
     return (
-      <div className="mx-auto mt-16 max-w-md rounded-lg border border-dashed border-rule-strong p-8 text-center">
-        <p className="font-medium text-ink">The directory is empty</p>
-        <p className="mt-1 text-sm text-pretty text-ink-3">
+      <div className="mx-auto mt-16 max-w-md rounded-lg border border-dashed border-input p-8 text-center">
+        <p className="font-medium text-foreground">The directory is empty</p>
+        <p className="mt-1 text-sm text-pretty text-muted-foreground">
           Add folders with a SKILL.md to your skills directory, or import one from GitHub with the button above.
         </p>
       </div>
@@ -64,9 +64,9 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
         }
       }}
     >
-      {/* Catalog drawers: one per category */}
+      {/* Categories */}
       <aside className="lg:sticky lg:top-20 lg:self-start">
-        <p className="mb-2 font-mono text-[11px] text-ink-4 uppercase">Drawers</p>
+        <p className="mb-2 font-mono text-[11px] text-muted-foreground/70 uppercase">Categories</p>
         <ul className="flex flex-wrap gap-1 lg:flex-col">
           {allCategories.map((cat) => {
             const active = categories.includes(cat.name);
@@ -79,12 +79,12 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
                   className={cn(
                     "flex w-full items-center justify-between gap-3 rounded-md border px-2.5 py-1.5 text-left text-sm transition-colors",
                     active
-                      ? "border-stamp/40 bg-stamp-wash text-ink"
-                      : "border-transparent text-ink-2 hover:bg-rule-soft",
+                      ? "border-input bg-accent text-foreground"
+                      : "border-transparent text-foreground/80 hover:bg-accent",
                   )}
                 >
                   <span className="truncate">{cat.name}</span>
-                  <span className="font-mono text-xs text-ink-4 tabular-nums">{cat.count}</span>
+                  <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{cat.count}</span>
                 </button>
               </li>
             );
@@ -96,27 +96,27 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-60 flex-1">
             <span className="sr-only">Search skills</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-4" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/70" />
             <input
               ref={searchRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search names, descriptions, tags"
-              className="h-9 w-full rounded-md border border-transparent bg-inset pr-9 pl-9 text-sm text-ink outline-none placeholder:text-ink-4 focus:border-rule-strong"
+              className="h-9 w-full rounded-md border border-transparent bg-muted pr-9 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring"
             />
-            <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[11px] text-ink-4">
+            <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[11px] text-muted-foreground/70">
               /
             </kbd>
           </label>
           <TagFilter tags={allTags} selected={tags} onChange={setTags} />
           <SortSelect value={sort} onChange={setSort} />
-          <div className="flex h-9 items-center rounded-md border border-rule bg-card p-0.5" role="group" aria-label="Layout">
+          <div className="flex h-9 items-center rounded-md border border-border bg-card p-0.5" role="group" aria-label="Layout">
             <button
               type="button"
               aria-label="Group by category"
               aria-pressed={grouped}
               onClick={() => setGrouped(true)}
-              className={cn("rounded p-1.5 text-ink-3 hover:text-ink", grouped && "bg-inset text-ink")}
+              className={cn("rounded p-1.5 text-muted-foreground hover:text-foreground", grouped && "bg-muted text-foreground")}
             >
               <Rows3 className="size-4" />
             </button>
@@ -125,14 +125,14 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               aria-label="Show as one grid"
               aria-pressed={!grouped}
               onClick={() => setGrouped(false)}
-              className={cn("rounded p-1.5 text-ink-3 hover:text-ink", !grouped && "bg-inset text-ink")}
+              className={cn("rounded p-1.5 text-muted-foreground hover:text-foreground", !grouped && "bg-muted text-foreground")}
             >
               <LayoutGrid className="size-4" />
             </button>
           </div>
         </div>
 
-        <div className="mt-3 flex min-h-7 flex-wrap items-center gap-2 text-sm text-ink-3">
+        <div className="mt-3 flex min-h-7 flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span className="tabular-nums">
             {results.length} of {skills.length} skills
           </span>
@@ -141,26 +141,26 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               key={tag}
               type="button"
               onClick={() => setTags(tags.filter((t) => t !== tag))}
-              className="inline-flex items-center gap-1 rounded-sm bg-stamp-wash px-1.5 py-0.5 font-mono text-[11px] text-stamp"
+              className="inline-flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] text-foreground"
             >
               #{tag}
               <X className="size-3" aria-label={`Remove ${tag}`} />
             </button>
           ))}
           {filtering && (
-            <button type="button" onClick={clearAll} className="text-xs text-ink-3 underline underline-offset-2 hover:text-ink">
+            <button type="button" onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               Clear filters
             </button>
           )}
         </div>
 
         {results.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-dashed border-rule-strong p-8 text-center">
-            <p className="text-ink-2">No skills match these filters.</p>
+          <div className="mt-10 rounded-lg border border-dashed border-input p-8 text-center">
+            <p className="text-foreground/80">No skills match these filters.</p>
             <button
               type="button"
               onClick={clearAll}
-              className="mt-3 inline-flex h-8 items-center rounded-md border border-rule bg-card px-3 text-sm hover:border-rule-strong"
+              className="mt-3 inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-sm hover:bg-accent"
             >
               Clear filters
             </button>
@@ -171,11 +171,11 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               <div key={group.category || "all"}>
                 {grouped && (
                   <div className="mb-3 flex items-center gap-3">
-                    <h2 className="rounded-sm border border-rule-strong bg-card px-2 py-0.5 font-mono text-xs text-ink-2 uppercase">
+                    <h2 className="rounded-sm border border-input bg-card px-2 py-0.5 font-mono text-xs text-foreground/80 uppercase">
                       {group.category}
                     </h2>
-                    <span className="font-mono text-xs text-ink-4 tabular-nums">{group.skills.length}</span>
-                    <div className="flex-1 border-t border-rule" />
+                    <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{group.skills.length}</span>
+                    <div className="flex-1 border-t border-border" />
                   </div>
                 )}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

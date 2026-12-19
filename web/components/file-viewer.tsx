@@ -56,24 +56,24 @@ export function FileTree({
             aria-current={selected === node.path ? "true" : undefined}
             style={{ paddingLeft: `${depth * 14 + 8}px` }}
             className={cn(
-              "flex w-full items-center gap-2 rounded py-1 pr-2 text-left font-mono text-xs text-ink-2 hover:bg-rule-soft",
-              selected === node.path && "bg-stamp-wash text-ink",
+              "flex w-full items-center gap-2 rounded py-1 pr-2 text-left font-mono text-xs text-foreground/80 hover:bg-accent",
+              selected === node.path && "bg-accent text-foreground",
             )}
           >
             {node.name.endsWith(".md") ? (
-              <FileText className="size-3.5 shrink-0 text-ink-4" />
+              <FileText className="size-3.5 shrink-0 text-muted-foreground/70" />
             ) : (
-              <FileCode2 className="size-3.5 shrink-0 text-ink-4" />
+              <FileCode2 className="size-3.5 shrink-0 text-muted-foreground/70" />
             )}
             <span className="truncate">{node.name}</span>
-            <span className="ml-auto shrink-0 text-[10px] text-ink-4 tabular-nums">{formatSize(node.file.size)}</span>
+            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground/70 tabular-nums">{formatSize(node.file.size)}</span>
           </button>
         </li>
       ) : (
         <li key={node.path}>
           <div
             style={{ paddingLeft: `${depth * 14 + 8}px` }}
-            className="flex items-center gap-2 py-1 font-mono text-xs text-ink-3"
+            className="flex items-center gap-2 py-1 font-mono text-xs text-muted-foreground"
           >
             <Folder className="size-3.5 shrink-0" />
             {node.name}/
@@ -90,7 +90,7 @@ export function FileTree({
 export function FileContent({ path, content }: { path: string; content: string }) {
   if (!path.endsWith(".md")) {
     return (
-      <pre className="overflow-x-auto rounded-md border border-rule-soft bg-inset p-4 font-mono text-[13px] leading-relaxed text-ink-2">
+      <pre className="overflow-x-auto rounded-md border border-border/50 bg-muted p-4 font-mono text-[13px] leading-relaxed text-foreground/80">
         {content}
       </pre>
     );
@@ -99,10 +99,10 @@ export function FileContent({ path, content }: { path: string; content: string }
   return (
     <div>
       {(name || description) && (
-        <div className="mb-6 rounded-md border border-rule bg-card-raised p-4">
-          <p className="font-mono text-[11px] text-ink-4 uppercase">Frontmatter</p>
-          {name && <p className="mt-1 font-mono text-sm text-ink">{name}</p>}
-          {description && <p className="mt-1 text-sm text-pretty text-ink-2">{description}</p>}
+        <div className="mb-6 rounded-md border border-border bg-popover p-4">
+          <p className="font-mono text-[11px] text-muted-foreground/70 uppercase">Frontmatter</p>
+          {name && <p className="mt-1 font-mono text-sm text-foreground">{name}</p>}
+          {description && <p className="mt-1 text-sm text-pretty text-foreground/80">{description}</p>}
         </div>
       )}
       <Markdown>{body}</Markdown>
