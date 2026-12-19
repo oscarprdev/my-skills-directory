@@ -71,7 +71,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...init?.headers },
+      // A FormData body sets its own multipart Content-Type, boundary included.
+      headers: init?.body instanceof FormData ? init.headers : { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
     throw new ApiError(0, `Cannot reach the API at ${API_URL}. Is it running?`);
@@ -97,6 +98,19 @@ export const api = {
     request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
   importFromGitHub: (body: { url: string; name: string; category: string; tags: string[]; overwrite: boolean }) =>
     request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) }),
+  importUpload: (files: File[], meta: { name: string; category: string; tags: string[]; overwrite: boolean }) => {
+    // Multipart file names lose their folders, so the relative paths travel as a parallel list.
+    const form = new FormData();
+    for (const file of files) {
+      form.append("paths", file.webkitRelativePath);
+      form.append("files", file, file.name);
+    }
+    form.append("name", meta.name);
+    form.append("category", meta.category);
+    for (const tag of meta.tags) form.append("tags", tag);
+    form.append("overwrite", String(meta.overwrite));
+    return request<Skill>("/api/imports/upload", { method: "POST", body: form });
+  },
   archiveUrl: (name: string) => `${API_URL}/api/skills/${enc(name)}/archive.tar.gz`,
 
   creatorStatus: () => request<CreatorStatus>("/api/creator/status"),

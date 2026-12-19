@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ApiUnavailable } from "@/components/api-unavailable";
-import { ImportDialog } from "@/components/skills/import-dialog";
+import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { api, ApiError } from "@/lib/api";
@@ -14,7 +14,7 @@ export default function Home() {
           <h1 className="text-2xl font-semibold text-balance">Your skills</h1>
           <p className="mt-1 text-sm text-muted-foreground">Find a skill, copy its install command, run it in your project.</p>
         </div>
-        <Suspense fallback={<ImportDialog categories={[]} tagSuggestions={[]} />}>
+        <Suspense fallback={<ImportMenu categories={[]} tagSuggestions={[]} />}>
           <ImportAction />
         </Suspense>
       </div>
@@ -32,7 +32,7 @@ async function ImportAction() {
     .map((c) => c.name)
     .filter((c) => c !== UNCATEGORIZED);
   const tags = tagFacets(skills).map((t) => t.name);
-  return <ImportDialog categories={categories} tagSuggestions={tags} />;
+  return <ImportMenu categories={categories} tagSuggestions={tags} />;
 }
 
 async function Skills() {
