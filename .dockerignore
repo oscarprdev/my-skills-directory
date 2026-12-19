@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.example
+.next
+node_modules
+.data
+.DS_Store
+Makefile
+README.md
+DEPLOY.md
+CLAUDE.md
+*.md
+.vscode
+.idea
