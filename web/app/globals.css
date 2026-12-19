@@ -80,6 +80,18 @@
   }
 }
 
+/* Tags: each gets a hue from tagStyle(). The only colored thing in the interface. */
+@layer components {
+  .tag-chip {
+    background: oklch(0.32 0.06 var(--tag-hue) / 0.55);
+    color: oklch(0.86 0.09 var(--tag-hue));
+    border: 1px solid oklch(0.6 0.1 var(--tag-hue) / 0.3);
+  }
+  .tag-text {
+    color: oklch(0.82 0.09 var(--tag-hue));
+  }
+}
+
 /* Rendered SKILL.md and draft previews */
 .prose-catalog {
   color: color-mix(in oklab, var(--foreground) 80%, transparent);

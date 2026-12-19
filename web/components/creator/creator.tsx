@@ -6,6 +6,7 @@ import { ChatLog } from "@/components/creator/chat-log";
 import { SaveDialog } from "@/components/creator/save-dialog";
 import { FileContent, FileTree, useFileContents } from "@/components/file-viewer";
 import { splitFrontmatter } from "@/components/markdown";
+import { Tag } from "@/components/tag";
 import { api, streamMessage, type AgentEvent, type CreatorStatus, type SkillFile, type Suggestion } from "@/lib/api";
 
 const STORAGE_KEY = "skills-directory:creator-session";
@@ -284,7 +285,11 @@ export function Creator() {
                   {suggestion.tags.length > 0 && (
                     <>
                       <dt className="mt-2 text-muted-foreground/70 uppercase">Tags</dt>
-                      <dd className="text-foreground/80">{suggestion.tags.map((t) => `#${t}`).join(" ")}</dd>
+                      <dd className="flex flex-wrap gap-1">
+                        {suggestion.tags.map((t) => (
+                          <Tag key={t}>{t}</Tag>
+                        ))}
+                      </dd>
                     </>
                   )}
                 </dl>

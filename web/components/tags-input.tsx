@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useState } from "react";
+import { tagStyle } from "@/lib/tag-color";
 
 function normalize(tag: string) {
   return tag.trim().toLowerCase().replace(/^#+/, "").replace(/\s+/g, "-");
@@ -33,13 +34,17 @@ export function TagsInput({
   return (
     <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-transparent bg-muted px-1.5 py-1 focus-within:border-ring">
       {value.map((tag) => (
-        <span key={tag} className="inline-flex items-center gap-1 rounded-sm bg-card px-1.5 py-0.5 font-mono text-[11px] text-foreground/80">
+        <span
+          key={tag}
+          style={tagStyle(tag)}
+          className="tag-chip inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-[11px]"
+        >
           #{tag}
           <button
             type="button"
             onClick={() => onChange(value.filter((t) => t !== tag))}
             aria-label={`Remove tag ${tag}`}
-            className="text-muted-foreground/70 hover:text-foreground"
+            className="opacity-70 hover:opacity-100"
           >
             <X className="size-3" />
           </button>

@@ -4,6 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { tagStyle } from "@/lib/tag-color";
 import type { Facet } from "@/lib/skills-query";
 
 export function TagFilter({
@@ -63,7 +64,7 @@ export function TagFilter({
                         active && "bg-accent text-foreground",
                       )}
                     >
-                      <span className="flex items-center gap-2">
+                      <span className="tag-text flex items-center gap-2" style={tagStyle(tag.name)}>
                         <span
                           className={cn(
                             "size-3 rounded-sm border border-input",

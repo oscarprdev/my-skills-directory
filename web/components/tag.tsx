@@ -1,12 +1,11 @@
 import { cn } from "@/lib/cn";
+import { tagStyle } from "@/lib/tag-color";
 
-export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Tag({ children, className }: { children: string; className?: string }) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center rounded-sm border border-border px-1.5 py-px font-mono text-[11px] text-muted-foreground",
-        className,
-      )}
+      style={tagStyle(children)}
+      className={cn("tag-chip inline-flex items-center rounded-sm px-1.5 py-px font-mono text-[11px]", className)}
     >
       #{children}
     </span>

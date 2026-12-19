@@ -6,6 +6,7 @@ import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
 import { TagFilter } from "@/components/skills/tag-filter";
 import { cn } from "@/lib/cn";
+import { tagStyle } from "@/lib/tag-color";
 import type { Skill } from "@/lib/api";
 import {
   categoryFacets,
@@ -141,7 +142,8 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
               key={tag}
               type="button"
               onClick={() => setTags(tags.filter((t) => t !== tag))}
-              className="inline-flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] text-foreground"
+              style={tagStyle(tag)}
+              className="tag-chip inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-[11px] hover:brightness-125"
             >
               #{tag}
               <X className="size-3" aria-label={`Remove ${tag}`} />
