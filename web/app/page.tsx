@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { ImportDialog } from "@/components/skills/import-dialog";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { api, ApiError } from "@/lib/api";
+import { categoryFacets, tagFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function Home() {
   return (
@@ -13,18 +14,25 @@ export default function Home() {
           <h1 className="text-2xl font-semibold text-balance">Your skills</h1>
           <p className="mt-1 text-sm text-ink-3">Find a skill, copy its install command, run it in your project.</p>
         </div>
-        <Link
-          href="/create"
-          className="inline-flex h-9 items-center rounded-md bg-stamp px-4 text-sm font-medium text-card hover:bg-stamp-hover"
-        >
-          Create a skill
-        </Link>
+        <Suspense fallback={<ImportDialog categories={[]} tagSuggestions={[]} />}>
+          <ImportAction />
+        </Suspense>
       </div>
       <Suspense fallback={<BrowserSkeleton />}>
         <Skills />
       </Suspense>
     </main>
   );
+}
+
+/** The import button, with existing categories and tags offered as suggestions. */
+async function ImportAction() {
+  const skills = await api.listSkills().catch(() => []);
+  const categories = categoryFacets(skills)
+    .map((c) => c.name)
+    .filter((c) => c !== UNCATEGORIZED);
+  const tags = tagFacets(skills).map((t) => t.name);
+  return <ImportDialog categories={categories} tagSuggestions={tags} />;
 }
 
 async function Skills() {

@@ -1,7 +1,6 @@
 "use client";
 
 import { LayoutGrid, Rows3, Search, X } from "lucide-react";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
@@ -49,14 +48,8 @@ export function SkillBrowser({ skills }: { skills: Skill[] }) {
       <div className="mx-auto mt-16 max-w-md rounded-lg border border-dashed border-rule-strong p-8 text-center">
         <p className="font-medium text-ink">The directory is empty</p>
         <p className="mt-1 text-sm text-pretty text-ink-3">
-          Add folders with a SKILL.md to your skills directory, or let the agent write your first one.
+          Add folders with a SKILL.md to your skills directory, or import one from GitHub with the button above.
         </p>
-        <Link
-          href="/create"
-          className="mt-5 inline-flex h-9 items-center rounded-md bg-stamp px-4 text-sm font-medium text-card hover:bg-stamp-hover"
-        >
-          Create a skill
-        </Link>
       </div>
     );
   }

@@ -95,6 +95,8 @@ export const api = {
     request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`),
   updateMeta: (name: string, meta: { category: string; tags: string[] }) =>
     request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
+  importFromGitHub: (body: { url: string; name: string; category: string; tags: string[]; overwrite: boolean }) =>
+    request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) }),
   archiveUrl: (name: string) => `${API_URL}/api/skills/${enc(name)}/archive.tar.gz`,
 
   creatorStatus: () => request<CreatorStatus>("/api/creator/status"),
