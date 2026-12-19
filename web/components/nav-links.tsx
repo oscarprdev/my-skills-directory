@@ -6,12 +6,11 @@ import { cn } from "@/lib/cn";
 
 const links = [
   { href: "/", label: "Directory" },
-  { href: "/create", label: "Create a skill" },
 ];
 
 function isActive(pathname: string | null, href: string) {
   if (pathname === null) return false;
-  return href === "/" ? pathname === "/" || pathname.startsWith("/skills") : pathname.startsWith(href);
+  return pathname === "/" || pathname.startsWith("/skills");
 }
 
 /** Static links, used as the prerendered fallback before the pathname is known. */

@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Skills Directory",
-  description: "Browse, create and install your Claude agent skills.",
+  description: "Browse and install your Claude agent skills.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
