@@ -2,15 +2,20 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SkillDetailView } from "@/components/skills/skill-detail";
 import { api, ApiError } from "@/lib/api";
+import { requireSession } from "@/lib/auth/session";
 import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
     <main className="mx-auto w-full max-w-7xl px-6 py-8">
-      <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" />
         All skills
       </Link>
@@ -23,6 +28,7 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
+  await requireSession(`/skills/${encodeURIComponent(name)}`);
   const result = await Promise.all([api.getSkill(name), api.listSkills()]).then(
     ([skill, all]) => ({ ok: true as const, skill, all }),
     (error: unknown) => ({ ok: false as const, error }),

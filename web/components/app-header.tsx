@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
+
 import { ActiveNavLinks, NavLinks } from "@/components/nav-links";
+import { SessionMenu } from "@/components/session-menu";
 
 export function AppHeader() {
   return (
@@ -13,6 +15,10 @@ export function AppHeader() {
         {/* The active link depends on the URL, which is only known at request time. */}
         <Suspense fallback={<NavLinks />}>
           <ActiveNavLinks />
+        </Suspense>
+        {/* The session comes from a cookie, so it's only known at request time too. */}
+        <Suspense fallback={null}>
+          <SessionMenu />
         </Suspense>
       </div>
     </header>

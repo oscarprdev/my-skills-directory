@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { api, ApiError } from "@/lib/api";
+import { requireSession } from "@/lib/auth/session";
 import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function Home() {
@@ -12,7 +14,9 @@ export default function Home() {
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-balance">Your skills</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Find a skill, copy its install command, run it in your project.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Find a skill, copy its install command, run it in your project.
+          </p>
         </div>
         <Suspense fallback={<ImportMenu categories={[]} />}>
           <ImportAction />
@@ -27,6 +31,7 @@ export default function Home() {
 
 /** The import button, with existing categories offered as suggestions. */
 async function ImportAction() {
+  await requireSession();
   const skills = await api.listSkills().catch(() => []);
   const categories = categoryFacets(skills)
     .map((c) => c.name)
@@ -35,6 +40,7 @@ async function ImportAction() {
 }
 
 async function Skills() {
+  await requireSession();
   const [result, categoryInstalls] = await Promise.all([
     api.listSkills().then(
       (skills) => ({ skills, error: null }),

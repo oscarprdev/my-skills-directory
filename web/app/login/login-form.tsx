@@ -1,0 +1,54 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useActionState } from "react";
+
+import { AuthButton, AuthField } from "@/components/auth-form";
+
+import { login } from "./actions";
+
+export function LoginForm({ forgotPasswordUrl }: { forgotPasswordUrl: string }) {
+  const [state, action, pending] = useActionState(login, null);
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const verified = params.get("verified") === "1";
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="next" value={next} />
+      {verified && (
+        <p role="status" className="rounded-md bg-muted px-3 py-2.5 text-sm text-pretty text-foreground/80">
+          Your email is verified. Sign in to continue.
+        </p>
+      )}
+      {/* React resets the form after each attempt; the typed email comes back from the action. */}
+      <AuthField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        autoFocus
+        defaultValue={state?.email ?? ""}
+        invalid={Boolean(state?.error)}
+      />
+      <AuthField
+        id="password"
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        invalid={Boolean(state?.error)}
+        error={state?.error}
+      />
+      <AuthButton pending={pending}>Sign in</AuthButton>
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <a href={forgotPasswordUrl} className="hover:text-foreground">
+          Forgot password?
+        </a>
+        <Link href="/signup" className="hover:text-foreground">
+          Create an account
+        </Link>
+      </div>
+    </form>
+  );
+}
