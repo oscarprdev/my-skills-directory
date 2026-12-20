@@ -6,6 +6,7 @@ import { useActionState } from "react";
 
 import { AuthButton, AuthField } from "@/components/auth-form";
 import { DemoToast } from "@/components/demo-toast";
+import { Button } from "@/components/ui/button";
 
 import { login } from "./actions";
 
@@ -20,7 +21,7 @@ export function LoginForm({ forgotPasswordUrl, demo }: { forgotPasswordUrl: stri
       <input type="hidden" name="next" value={next} />
       {demo && <DemoToast next={next} />}
       {verified && (
-        <p role="status" className="rounded-md bg-muted px-3 py-2.5 text-sm text-pretty text-foreground/80">
+        <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm text-pretty">
           Your email is verified. Sign in to continue.
         </p>
       )}
@@ -43,13 +44,13 @@ export function LoginForm({ forgotPasswordUrl, demo }: { forgotPasswordUrl: stri
         error={state?.error}
       />
       <AuthButton pending={pending}>Sign in</AuthButton>
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <a href={forgotPasswordUrl} className="hover:text-foreground">
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" size="sm" className="text-muted-foreground" render={<a href={forgotPasswordUrl} />}>
           Forgot password?
-        </a>
-        <Link href="/signup" className="hover:text-foreground">
+        </Button>
+        <Button variant="ghost" size="sm" className="text-muted-foreground" render={<Link href="/signup" />}>
           Create an account
-        </Link>
+        </Button>
       </div>
     </form>
   );
