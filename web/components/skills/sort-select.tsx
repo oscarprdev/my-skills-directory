@@ -2,6 +2,7 @@
 
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
+
 import { sortLabels, type SortKey } from "@/lib/skills-query";
 
 const items = Object.entries(sortLabels).map(([value, label]) => ({ value: value as SortKey, label }));
@@ -21,7 +22,7 @@ export function SortSelect({ value, onChange }: { value: SortKey; onChange: (val
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-30">
-          <Select.Popup className="origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 min-w-44 rounded-md border border-input bg-popover p-1 shadow-sm">
+          <Select.Popup className="min-w-44 origin-(--transform-origin) rounded-md border border-input bg-popover p-1 shadow-sm transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
             <Select.List>
               {items.map((item) => (
                 <Select.Item

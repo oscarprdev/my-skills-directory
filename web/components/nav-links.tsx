@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
 import { cn } from "@/lib/cn";
 
-const links = [
-  { href: "/", label: "Directory" },
-];
+const links = [{ href: "/", label: "Directory" }];
 
-function isActive(pathname: string | null, href: string) {
+/** The directory is the only section, so it's active on every known page. */
+function isActive(pathname: string | null, _href: string) {
   if (pathname === null) return false;
   return pathname === "/" || pathname.startsWith("/skills");
 }

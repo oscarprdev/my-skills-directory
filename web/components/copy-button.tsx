@@ -2,9 +2,18 @@
 
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+
 import { cn } from "@/lib/cn";
 
-export function CopyButton({ value, label = "Copy", className }: { value: string; label?: string; className?: string }) {
+export function CopyButton({
+  value,
+  label = "Copy",
+  className,
+}: {
+  value: string;
+  label?: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {

@@ -2,6 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Terminal } from "lucide-react";
+
 import { InstallSlip } from "@/components/install-slip";
 import type { Category } from "@/lib/api";
 

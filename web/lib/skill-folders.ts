@@ -78,7 +78,8 @@ async function walk(entry: FileSystemEntry, prefix: string, out: PickedFile[]): 
   if (entry.isFile) {
     const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
     out.push({ path: `${prefix}${entry.name}`, file });
-    if (out.length > MAX_SCANNED) throw new Error("That is too many files to be skill folders. Drop the skill folders themselves.");
+    if (out.length > MAX_SCANNED)
+      throw new Error("That is too many files to be skill folders. Drop the skill folders themselves.");
     return;
   }
   if (!entry.isDirectory || IGNORED_DIRS.has(entry.name)) return;

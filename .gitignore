@@ -9,3 +9,11 @@ web/.next/
 web/out/
 web/next-env.d.ts
 *.tsbuildinfo
+
+# Tests
+web/playwright-report/
+web/test-results/
+web/coverage/
+
+# Vercel
+.vercel

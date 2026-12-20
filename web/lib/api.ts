@@ -56,13 +56,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  // A FormData body sets its own multipart Content-Type, boundary included.
+  if (!(init?.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      ...init,
-      // A FormData body sets its own multipart Content-Type, boundary included.
-      headers: init?.body instanceof FormData ? init.headers : { "Content-Type": "application/json", ...init?.headers },
-    });
+    res = await fetch(`${API_URL}${path}`, { ...init, headers });
   } catch {
     throw new ApiError(0, `Cannot reach the API at ${API_URL}. Is it running?`);
   }
@@ -81,8 +82,7 @@ const encPath = (path: string) => path.split("/").map(enc).join("/");
 export const api = {
   listSkills: () => request<Skill[]>("/api/skills"),
   getSkill: (name: string) => request<SkillDetail>(`/api/skills/${enc(name)}`),
-  getSkillFile: (name: string, path: string) =>
-    request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`),
+  getSkillFile: (name: string, path: string) => request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`),
   updateMeta: (name: string, meta: { category: string }) =>
     request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
   importFromGitHub: (body: { url: string; name: string; category: string; overwrite: boolean }) =>
@@ -102,4 +102,3 @@ export const api = {
   listCategories: () => request<Category[]>("/api/categories"),
   archiveUrl: (name: string) => `${API_URL}/api/skills/${enc(name)}/archive.tar.gz`,
 };
-

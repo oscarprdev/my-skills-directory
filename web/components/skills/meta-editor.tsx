@@ -2,15 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import { api, type Skill } from "@/lib/api";
 
-export function MetaEditor({
-  skill,
-  categories,
-}: {
-  skill: Skill;
-  categories: string[];
-}) {
+export function MetaEditor({ skill, categories }: { skill: Skill; categories: string[] }) {
   const router = useRouter();
   const [category, setCategory] = useState(skill.category);
   const [saving, setSaving] = useState(false);

@@ -1,5 +1,5 @@
-import { cn } from "@/lib/cn";
 import { categoryStyle } from "@/lib/category-color";
+import { cn } from "@/lib/cn";
 import { UNCATEGORIZED } from "@/lib/skills-query";
 
 /** A category as a colored badge. Skills without one get a plain, uncolored badge. */

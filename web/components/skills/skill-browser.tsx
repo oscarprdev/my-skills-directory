@@ -2,13 +2,14 @@
 
 import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+
 import { CategoryBadge } from "@/components/category-badge";
+import { CategoryInstall } from "@/components/skills/category-install";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
-import { CategoryInstall } from "@/components/skills/category-install";
-import { cn } from "@/lib/cn";
-import { categoryStyle } from "@/lib/category-color";
 import type { Category, Skill } from "@/lib/api";
+import { categoryStyle } from "@/lib/category-color";
+import { cn } from "@/lib/cn";
 import {
   categoryFacets,
   filterSkills,
@@ -57,7 +58,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
 
   return (
     <div
-      className="animate-fade-in grid gap-8 lg:grid-cols-[13rem_1fr]"
+      className="grid animate-fade-in gap-8 lg:grid-cols-[13rem_1fr]"
       onKeyDown={(e) => {
         if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
           e.preventDefault();
@@ -115,13 +116,20 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
             </kbd>
           </label>
           <SortSelect value={sort} onChange={setSort} />
-          <div className="flex h-9 items-center rounded-md border border-border bg-card p-0.5" role="group" aria-label="Layout">
+          <div
+            className="flex h-9 items-center rounded-md border border-border bg-card p-0.5"
+            role="group"
+            aria-label="Layout"
+          >
             <button
               type="button"
               aria-label="Group by category"
               aria-pressed={grouped}
               onClick={() => setGrouped(true)}
-              className={cn("rounded p-1.5 text-muted-foreground hover:text-foreground", grouped && "bg-muted text-foreground")}
+              className={cn(
+                "rounded p-1.5 text-muted-foreground hover:text-foreground",
+                grouped && "bg-muted text-foreground",
+              )}
             >
               <Rows3 className="size-4" />
             </button>
@@ -130,7 +138,10 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
               aria-label="Show as one grid"
               aria-pressed={!grouped}
               onClick={() => setGrouped(false)}
-              className={cn("rounded p-1.5 text-muted-foreground hover:text-foreground", !grouped && "bg-muted text-foreground")}
+              className={cn(
+                "rounded p-1.5 text-muted-foreground hover:text-foreground",
+                !grouped && "bg-muted text-foreground",
+              )}
             >
               <LayoutGrid className="size-4" />
             </button>
@@ -147,7 +158,11 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
             </div>
           )}
           {filtering && (
-            <button type="button" onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+            <button
+              type="button"
+              onClick={clearAll}
+              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            >
               Clear filters
             </button>
           )}
@@ -173,7 +188,9 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
                     <h2>
                       <CategoryBadge name={group.category} className="px-2 py-0.5 text-xs" />
                     </h2>
-                    <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{group.skills.length}</span>
+                    <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">
+                      {group.skills.length}
+                    </span>
                     <div className="flex-1 border-t border-border" />
                     {installs.get(group.category) && <CategoryInstall category={installs.get(group.category)!} />}
                   </div>

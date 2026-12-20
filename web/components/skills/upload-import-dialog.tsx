@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Check, FolderUp, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+
 import {
   DialogHeader,
   ImportDialogFrame,
@@ -33,23 +34,18 @@ export function UploadImportDialog({ open, onOpenChange, categories }: Props) {
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
-      <UploadForm
-        key={round}
-        categories={categories}
-        onAnother={() => setRound((r) => r + 1)}
-      />
+      <UploadForm key={round} categories={categories} onAnother={() => setRound((r) => r + 1)} />
     </ImportDialogFrame>
   );
 }
 
 function formatBytes(bytes: number) {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function UploadForm({
-  categories,
-  onAnother,
-}: Pick<Props, "categories"> & { onAnother: () => void }) {
+function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onAnother: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<PickedSkill[]>([]);
@@ -73,7 +69,9 @@ function UploadForm({
   function add(files: PickedFile[]) {
     const found = groupSkills(files);
     if (found.length === 0) {
-      setNotice("No SKILL.md found there. Pick or drop a skill's folder, or a folder that holds several skill folders.");
+      setNotice(
+        "No SKILL.md found there. Pick or drop a skill's folder, or a folder that holds several skill folders.",
+      );
       return;
     }
     setNotice(null);
@@ -104,7 +102,7 @@ function UploadForm({
     setImporting(true);
     setStatuses((prev) => ({
       ...prev,
-      ...Object.fromEntries(targets.map((t) => [t.id, { state: "uploading" } as Status])),
+      ...Object.fromEntries(targets.map((t) => [t.id, { state: "uploading" } satisfies Status])),
     }));
 
     // Every skill uploads at once; each is its own request, so one failing does not stop the others.

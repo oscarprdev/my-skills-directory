@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { InstallSlip } from "@/components/install-slip";
+
 import { CategoryBadge } from "@/components/category-badge";
+import { InstallSlip } from "@/components/install-slip";
 import type { Skill } from "@/lib/api";
 import { categoryOf, formatDate } from "@/lib/skills-query";
 
 /** A skill card: category badge and file info, name, description and the install command. */
 export function SkillCard({ skill }: { skill: Skill }) {
   return (
-    <article className="animate-fade-in group relative flex flex-col rounded-lg border border-border bg-card transition-colors hover:border-input hover:bg-accent/40">
+    <article className="group relative flex animate-fade-in flex-col rounded-lg border border-border bg-card transition-colors hover:border-input hover:bg-accent/40">
       <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2 font-mono text-[11px] text-muted-foreground tabular-nums">
         <CategoryBadge name={categoryOf(skill)} />
         <span className="shrink-0">

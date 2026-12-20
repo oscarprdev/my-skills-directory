@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import {
   DialogHeader,
   ImportDialogFrame,
@@ -27,19 +28,12 @@ export function GitHubImportDialog({ open, onOpenChange, categories }: Props) {
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
-      <GitHubForm
-        key={round}
-        categories={categories}
-        onAnother={() => setRound((r) => r + 1)}
-      />
+      <GitHubForm key={round} categories={categories} onAnother={() => setRound((r) => r + 1)} />
     </ImportDialogFrame>
   );
 }
 
-function GitHubForm({
-  categories,
-  onAnother,
-}: Pick<Props, "categories"> & { onAnother: () => void }) {
+function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onAnother: () => void }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");

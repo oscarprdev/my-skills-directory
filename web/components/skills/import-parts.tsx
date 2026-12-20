@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
+
 import { InstallSlip } from "@/components/install-slip";
 import type { Skill } from "@/lib/api";
 
@@ -137,7 +138,10 @@ export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: 
           </Dialog.Description>
           <ul className="max-h-48 overflow-y-auto rounded-md border border-border">
             {skills.map((skill) => (
-              <li key={skill.name} className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-b-0">
+              <li
+                key={skill.name}
+                className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-b-0"
+              >
                 <Link href={`/skills/${skill.name}`} className="truncate font-mono text-sm hover:underline">
                   {skill.name}
                 </Link>

@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "sortImports": {
+    "internalPattern": ["@/"]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./app/globals.css",
+    "functions": ["cn"]
+  },
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "AGENTS.md",
+    "next-env.d.ts",
+    ".next/**",
+    "playwright-report/**",
+    "test-results/**"
+  ]
+}

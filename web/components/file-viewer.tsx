@@ -2,9 +2,10 @@
 
 import { FileCode2, FileText, Folder } from "lucide-react";
 import { useEffect, useState } from "react";
+
 import { Markdown, splitFrontmatter } from "@/components/markdown";
-import { cn } from "@/lib/cn";
 import type { SkillFile } from "@/lib/api";
+import { cn } from "@/lib/cn";
 
 type TreeNode = { name: string; path: string; children: TreeNode[]; file?: SkillFile };
 
@@ -66,7 +67,9 @@ export function FileTree({
               <FileCode2 className="size-3.5 shrink-0 text-muted-foreground/70" />
             )}
             <span className="truncate">{node.name}</span>
-            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground/70 tabular-nums">{formatSize(node.file.size)}</span>
+            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground/70 tabular-nums">
+              {formatSize(node.file.size)}
+            </span>
           </button>
         </li>
       ) : (
