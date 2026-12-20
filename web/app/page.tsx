@@ -5,7 +5,8 @@ import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
@@ -35,7 +36,7 @@ export default function Home() {
 /** The import button, with existing categories offered as suggestions. */
 async function ImportAction() {
   await requireSession();
-  const skills = await api.listSkills().catch(() => []);
+  const skills = await serverApi.listSkills().catch(() => []);
   const categories = categoryFacets(skills)
     .map((c) => c.name)
     .filter((c) => c !== UNCATEGORIZED);
@@ -45,12 +46,12 @@ async function ImportAction() {
 async function Skills() {
   await requireSession();
   const [result, categoryInstalls] = await Promise.all([
-    api.listSkills().then(
+    serverApi.listSkills().then(
       (skills) => ({ skills, error: null }),
       (err: unknown) => ({ skills: null, error: err instanceof ApiError ? err.message : "Unexpected error." }),
     ),
     // The install-all commands are a bonus: the overview still works without them.
-    api.listCategories().catch(() => []),
+    serverApi.listCategories().catch(() => []),
   ]);
   if (result.error !== null) return <ApiUnavailable message={result.error} />;
   return <SkillBrowser skills={result.skills} categoryInstalls={categoryInstalls} />;

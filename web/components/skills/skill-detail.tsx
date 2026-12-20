@@ -9,11 +9,11 @@ import { InstallSlip } from "@/components/install-slip";
 import { MetaEditor } from "@/components/skills/meta-editor";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, type SkillDetail } from "@/lib/api";
+import { browserApi, type SkillDetail } from "@/lib/api";
 
 export function SkillDetailView({ skill, categories }: { skill: SkillDetail; categories: string[] }) {
   const [selected, setSelected] = useState("SKILL.md");
-  const load = useCallback((path: string) => api.getSkillFile(skill.name, path), [skill.name]);
+  const load = useCallback((path: string) => browserApi.getSkillFile(skill.name, path), [skill.name]);
   const file = useFileContents(load, selected === "SKILL.md" ? "" : selected);
 
   return (
@@ -55,7 +55,7 @@ export function SkillDetailView({ skill, categories }: { skill: SkillDetail; cat
             Add <code className="font-mono">-s -- --dir path</code> to install elsewhere, or{" "}
             <code className="font-mono">--force</code> to replace an existing copy.
           </p>
-          <Button variant="secondary" render={<a href={api.archiveUrl(skill.name)} download />}>
+          <Button variant="secondary" render={<a href={skill.archiveUrl} download />}>
             <HugeiconsIcon icon={Download01Icon} strokeWidth={2} data-icon="inline-start" />
             Download
           </Button>

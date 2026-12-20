@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import { downstreamHeaders, upstreamHeaders, upstreamPath } from "./api-proxy";
+
+describe("upstreamPath", () => {
+  it("lets the skills, categories and imports endpoints through", () => {
+    expect(upstreamPath(["api", "skills"])).toBe("/api/skills");
+    expect(upstreamPath(["api", "categories"])).toBe("/api/categories");
+    expect(upstreamPath(["api", "imports", "upload"])).toBe("/api/imports/upload");
+  });
+
+  it("encodes each segment", () => {
+    expect(upstreamPath(["api", "skills", "a b", "files", "ref", "x.md"])).toBe("/api/skills/a%20b/files/ref/x.md");
+  });
+
+  it("refuses other roots", () => {
+    expect(upstreamPath(["api", "health"])).toBeNull();
+    expect(upstreamPath(["u", "abc", "api", "skills"])).toBeNull();
+    expect(upstreamPath([])).toBeNull();
+  });
+
+  it("refuses dot segments", () => {
+    expect(upstreamPath(["api", "skills", "..", "health"])).toBeNull();
+  });
+});
+
+describe("upstreamHeaders", () => {
+  it("adds the bearer token and keeps only what the API needs", () => {
+    const headers = upstreamHeaders(
+      new Headers({ "content-type": "application/json", cookie: "msd_session=secret", authorization: "Bearer other" }),
+      "token-1",
+    );
+    expect(headers.get("authorization")).toBe("Bearer token-1");
+    expect(headers.get("content-type")).toBe("application/json");
+    expect(headers.get("cookie")).toBeNull();
+  });
+});
+
+describe("downstreamHeaders", () => {
+  it("passes the content headers and turns caching off", () => {
+    const headers = downstreamHeaders(
+      new Headers({ "content-type": "application/gzip", "content-disposition": "attachment", "set-cookie": "a=b" }),
+    );
+    expect(headers.get("content-type")).toBe("application/gzip");
+    expect(headers.get("content-disposition")).toBe("attachment");
+    expect(headers.get("cache-control")).toBe("no-store");
+    expect(headers.get("set-cookie")).toBeNull();
+  });
+});

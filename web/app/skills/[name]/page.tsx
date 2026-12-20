@@ -13,7 +13,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 import { pluralize } from "@/lib/format";
 import { categoryFacets, categoryOf, formatDate, UNCATEGORIZED } from "@/lib/skills-query";
@@ -31,7 +32,7 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   await requireSession(`/skills/${encodeURIComponent(name)}`);
-  const result = await Promise.all([api.getSkill(name), api.listSkills()]).then(
+  const result = await Promise.all([serverApi.getSkill(name), serverApi.listSkills()]).then(
     ([skill, all]) => ({ ok: true as const, skill, all }),
     (error: unknown) => ({ ok: false as const, error }),
   );

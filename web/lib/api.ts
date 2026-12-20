@@ -1,14 +1,8 @@
-// Typed client for the Go API. Works from server and client components.
+// Typed client for the Go API. The API only answers signed-in callers, and the token sits in an HttpOnly
+// cookie, so every call carries it through a transport: the server adds it itself (`api-server.ts`) and
+// the browser goes through the app's own `/backend/*` route, which adds it.
 
 import type { PickedFile } from "@/lib/skill-folders";
-
-// A bare host (as Railway shows it) has no scheme and makes fetch throw, so default it to https.
-function normalizeApiUrl(raw: string): string {
-  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  return url.replace(/\/$/, "");
-}
-
-export const API_URL = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787");
 
 export type InstallCommands = {
   project: string;
@@ -22,6 +16,8 @@ export type Skill = {
   fileCount: number;
   updatedAt: string;
   install: InstallCommands;
+  /** Public link to the skill's tarball. */
+  archiveUrl: string;
 };
 
 export type SkillFile = {
@@ -55,39 +51,56 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  // A FormData body sets its own multipart Content-Type, boundary included.
-  if (!(init?.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+/** How a call reaches the API. One implementation per place the code runs. */
+export interface ApiTransport {
+  fetch(path: string, init: RequestInit): Promise<Response>;
+}
+
+/** Calls from the browser go through the app's route, which attaches the session token. */
+export class BrowserTransport implements ApiTransport {
+  constructor(private readonly base = "/backend") {}
+
+  fetch(path: string, init: RequestInit): Promise<Response> {
+    return fetch(`${this.base}${path}`, init);
   }
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}`, { ...init, headers });
-  } catch {
-    throw new ApiError(0, `Cannot reach the API at ${API_URL}. Is it running?`);
-  }
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new ApiError(res.status, body?.error ?? res.statusText);
-  }
-  if (res.status === 204) return undefined as T;
-  const type = res.headers.get("Content-Type") ?? "";
-  return (type.includes("application/json") ? res.json() : res.text()) as Promise<T>;
 }
 
 const enc = encodeURIComponent;
 const encPath = (path: string) => path.split("/").map(enc).join("/");
 
-export const api = {
-  listSkills: () => request<Skill[]>("/api/skills"),
-  getSkill: (name: string) => request<SkillDetail>(`/api/skills/${enc(name)}`),
-  getSkillFile: (name: string, path: string) => request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`),
-  updateMeta: (name: string, meta: { category: string }) =>
-    request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) }),
-  importFromGitHub: (body: { url: string; name: string; category: string; overwrite: boolean }) =>
-    request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) }),
-  importUpload: (files: PickedFile[], meta: { name: string; category: string; overwrite: boolean }) => {
+export class ApiClient {
+  constructor(private readonly transport: ApiTransport) {}
+
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers = new Headers(init.headers);
+    // A FormData body sets its own multipart Content-Type, boundary included.
+    if (!(init.body instanceof FormData) && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    let res: Response;
+    try {
+      res = await this.transport.fetch(path, { ...init, headers });
+    } catch {
+      throw new ApiError(0, "Can't reach the API. Check that it's running and try again.");
+    }
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new ApiError(res.status, body?.error ?? res.statusText);
+    }
+    if (res.status === 204) return undefined as T;
+    const type = res.headers.get("Content-Type") ?? "";
+    return (type.includes("application/json") ? res.json() : res.text()) as Promise<T>;
+  }
+
+  listSkills = () => this.request<Skill[]>("/api/skills");
+  getSkill = (name: string) => this.request<SkillDetail>(`/api/skills/${enc(name)}`);
+  getSkillFile = (name: string, path: string) =>
+    this.request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`);
+  updateMeta = (name: string, meta: { category: string }) =>
+    this.request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) });
+  importFromGitHub = (body: { url: string; name: string; category: string; overwrite: boolean }) =>
+    this.request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) });
+  importUpload = (files: PickedFile[], meta: { name: string; category: string; overwrite: boolean }) => {
     // Multipart file names lose their folders, so the relative paths travel as a parallel list.
     const form = new FormData();
     for (const { path, file } of files) {
@@ -97,8 +110,10 @@ export const api = {
     form.append("name", meta.name);
     form.append("category", meta.category);
     form.append("overwrite", String(meta.overwrite));
-    return request<Skill>("/api/imports/upload", { method: "POST", body: form });
-  },
-  listCategories: () => request<Category[]>("/api/categories"),
-  archiveUrl: (name: string) => `${API_URL}/api/skills/${enc(name)}/archive.tar.gz`,
-};
+    return this.request<Skill>("/api/imports/upload", { method: "POST", body: form });
+  };
+  listCategories = () => this.request<Category[]>("/api/categories");
+}
+
+/** For client components. Server components use `serverApi` from `api-server.ts`. */
+export const browserApi = new ApiClient(new BrowserTransport());

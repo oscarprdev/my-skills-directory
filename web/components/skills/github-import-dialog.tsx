@@ -9,7 +9,7 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { api, ApiError, type Skill } from "@/lib/api";
+import { browserApi, ApiError, type Skill } from "@/lib/api";
 
 const EXAMPLE_URL = "https://github.com/owner/repo/blob/main/skills/review/SKILL.md";
 
@@ -50,7 +50,7 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
     setError(null);
     startTransition(async () => {
       try {
-        const skill = await api.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
+        const skill = await browserApi.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
         setImported(skill);
         router.refresh();
       } catch (err) {

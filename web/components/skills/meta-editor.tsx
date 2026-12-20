@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { api, type Skill } from "@/lib/api";
+import { browserApi, type Skill } from "@/lib/api";
 
 export function MetaEditor({ skill, categories }: { skill: Skill; categories: string[] }) {
   const router = useRouter();
@@ -23,7 +23,7 @@ export function MetaEditor({ skill, categories }: { skill: Skill; categories: st
     setError(null);
     startTransition(async () => {
       try {
-        const updated = await api.updateMeta(skill.name, { category: category.trim() });
+        const updated = await browserApi.updateMeta(skill.name, { category: category.trim() });
         setCategory(updated.category);
         toast.success("Category saved");
         router.refresh();

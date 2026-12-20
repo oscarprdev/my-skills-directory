@@ -9,7 +9,7 @@ import { ImportDialogFrame, ImportDone, ImportHeader, ImportMetaFields } from "@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { api, ApiError, type Skill } from "@/lib/api";
+import { browserApi, ApiError, type Skill } from "@/lib/api";
 import { formatBytes, pluralize } from "@/lib/format";
 import { fromPicker, groupSkills, readDropped, type PickedFile, type PickedSkill } from "@/lib/skill-folders";
 import { cn } from "@/lib/utils";
@@ -98,7 +98,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
     const results = await Promise.all(
       targets.map(async (item): Promise<[string, Status]> => {
         try {
-          const skill = await api.importUpload(item.files, {
+          const skill = await browserApi.importUpload(item.files, {
             name: single ? name.trim() : "",
             category,
             overwrite,

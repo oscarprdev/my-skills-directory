@@ -39,7 +39,7 @@ export default defineConfig({
         DEMO_EMAIL: E2E_USER.email,
         DEMO_PASSWORD: E2E_USER.password,
         // Nothing listens here: the overview shows its "backend not running" notice.
-        NEXT_PUBLIC_API_URL: "http://127.0.0.1:9",
+        API_URL: "http://127.0.0.1:9",
         NEXT_TELEMETRY_DISABLED: "1",
       },
       timeout: 300_000,
