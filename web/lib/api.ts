@@ -96,8 +96,10 @@ export class ApiClient {
   getSkill = (name: string) => this.request<SkillDetail>(`/api/skills/${enc(name)}`);
   getSkillFile = (name: string, path: string) =>
     this.request<string>(`/api/skills/${enc(name)}/files/${encPath(path)}`);
-  updateMeta = (name: string, meta: { category: string }) =>
-    this.request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(meta) });
+  /** Renames the skill and/or sets its category. What is left out stays as it is. */
+  updateMeta = (name: string, changes: { name?: string; category?: string }) =>
+    this.request<Skill>(`/api/skills/${enc(name)}/meta`, { method: "PATCH", body: JSON.stringify(changes) });
+  deleteSkill = (name: string) => this.request<void>(`/api/skills/${enc(name)}`, { method: "DELETE" });
   importFromGitHub = (body: { url: string; name: string; category: string; overwrite: boolean }) =>
     this.request<Skill>("/api/imports/github", { method: "POST", body: JSON.stringify(body) });
   importUpload = (files: PickedFile[], meta: { name: string; category: string; overwrite: boolean }) => {

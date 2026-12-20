@@ -44,4 +44,4 @@ async function forward(request: Request, context: RouteContext<"/backend/[...pat
   });
 }
 
-export { forward as GET, forward as PATCH, forward as POST };
+export { forward as DELETE, forward as GET, forward as PATCH, forward as POST };

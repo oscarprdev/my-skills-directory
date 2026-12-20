@@ -32,6 +32,13 @@ describe("ApiClient", () => {
     expect(init.body).toBe('{"category":"go"}');
   });
 
+  it("deletes a skill by name with a DELETE call", async () => {
+    const transport = new FakeTransport(() => new Response(null, { status: 204 }));
+    await new ApiClient(transport).deleteSkill("my skill");
+    expect(transport.calls[0].path).toBe("/api/skills/my%20skill");
+    expect(transport.calls[0].init.method).toBe("DELETE");
+  });
+
   it("leaves the content type of an upload to the browser", async () => {
     const transport = new FakeTransport(() => json({ name: "a" }, 201));
     const file = new File(["x"], "SKILL.md");
