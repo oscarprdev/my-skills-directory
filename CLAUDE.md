@@ -27,7 +27,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 web/                         Next.js UI
   app/                       routes (overview grid, skill detail, login, signup)
   components/                UI components; `components/ui/` is shadcn `base-maia` (add with the shadcn CLI), `components/skills/` holds the skill-specific ones
-  lib/api.ts                 typed client for the API, reads NEXT_PUBLIC_API_URL
+  lib/api.ts                 typed API client and its types; `api-server.ts` is the server transport (reads API_URL, adds the session token), `app/backend/[...path]` forwards the browser's calls with the token
   lib/auth/                  Auth Manager client, session cookie and checks
   e2e/                       Playwright tests and the fake Auth Manager
 .github/workflows/ci.yml     format, lint, types, unit tests, build and e2e

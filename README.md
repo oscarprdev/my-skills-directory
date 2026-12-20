@@ -38,7 +38,7 @@ curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --globa
 
 | Variable              | Default                                | Purpose                                                                                                  |
 | --------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8787`                | API URL the UI calls. A bare host gets `https://` added                                                  |
+| `API_URL`             | `http://localhost:8787`                | API URL, read by the server only. A bare host gets `https://` added. `NEXT_PUBLIC_API_URL` still works as a fallback |
 | `AUTH_URL`            | `https://tiny-auth-manager.vercel.app` | Auth Manager, where accounts live                                                                        |
 | `AUTH_APP_ID`         | `my-skills-directory`                  | This app's slug in Auth Manager, sent as `x-app-id`                                                      |
 | `APP_URL`             | Vercel's production URL, else `http://localhost:3000` | This app's public URL, where verification links come back to. Must be a registered origin of the app |
@@ -55,7 +55,7 @@ The API itself has no sign-in yet: the UI calls it from the browser as before.
 
 ## Architecture
 
-Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hugeicons and Tailwind v4. It follows the tiny-bucket look: warm neutrals, fills and spacing instead of borders, light and dark by system setting. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call the API from the browser, so the API must allow this origin in its `ALLOWED_ORIGIN`.
+Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hugeicons and Tailwind v4. It follows the tiny-bucket look: warm neutrals, fills and spacing instead of borders, light and dark by system setting. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call this app's own `/backend/*` route. The session token lives in an HttpOnly cookie, so that route (and the server components) add it as a bearer token, and the API answers from the signed-in user's own skills. The browser never talks to the API directly, so the API doesn't need CORS for this app.
 
 ## Development
 
