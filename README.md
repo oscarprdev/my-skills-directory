@@ -43,6 +43,8 @@ curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --globa
 | `AUTH_APP_ID`         | `my-skills-directory`                  | This app's slug in Auth Manager, sent as `x-app-id`                                                      |
 | `APP_URL`             | Vercel's production URL, else `http://localhost:3000` | This app's public URL, where verification links come back to. Must be a registered origin of the app |
 
+Set `DEMO_EMAIL` and `DEMO_PASSWORD` too (the account from `pnpm db:seed-demo` in Auth Manager) to show a “Try demo” toast on the sign-in and sign-up pages.
+
 Locally they are read from `.env` through the Makefile. On Vercel set them in the project environment.
 
 ## Sign-in

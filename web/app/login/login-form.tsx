@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
 import { AuthButton, AuthField } from "@/components/auth-form";
+import { DemoToast } from "@/components/demo-toast";
 
 import { login } from "./actions";
 
-export function LoginForm({ forgotPasswordUrl }: { forgotPasswordUrl: string }) {
+export function LoginForm({ forgotPasswordUrl, demo }: { forgotPasswordUrl: string; demo: boolean }) {
   const [state, action, pending] = useActionState(login, null);
   const params = useSearchParams();
   const next = params.get("next") ?? "";
@@ -17,6 +18,7 @@ export function LoginForm({ forgotPasswordUrl }: { forgotPasswordUrl: string }) 
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
+      {demo && <DemoToast next={next} />}
       {verified && (
         <p role="status" className="rounded-md bg-muted px-3 py-2.5 text-sm text-pretty text-foreground/80">
           Your email is verified. Sign in to continue.

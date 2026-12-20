@@ -24,3 +24,12 @@ test("a wrong password shows an error and stays on the login page", async ({ pag
   await expect(page.getByText("That email or password isn't right.")).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("the demo toast signs in with the demo account", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByText("A demo account is ready")).toBeVisible();
+  await page.getByRole("button", { name: "Try demo" }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
