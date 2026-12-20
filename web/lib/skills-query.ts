@@ -5,7 +5,7 @@ export const UNCATEGORIZED = "Uncategorized";
 export type SortKey = "name" | "updated" | "files";
 
 export const sortLabels: Record<SortKey, string> = {
-  name: "Name A–Z",
+  name: "Name",
   updated: "Recently updated",
   files: "Most files",
 };
@@ -81,5 +81,5 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 
 export function formatDate(iso: string) {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) || date.getFullYear() < 2000 ? "—" : dateFormat.format(date);
+  return Number.isNaN(date.getTime()) || date.getFullYear() < 2000 ? "No date" : dateFormat.format(date);
 }

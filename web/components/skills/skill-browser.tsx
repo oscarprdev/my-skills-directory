@@ -1,23 +1,21 @@
 "use client";
 
-import { LayoutGrid, Rows3, Search } from "lucide-react";
+import { FolderOpenIcon, GridViewIcon, ListViewIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo, useRef, useState } from "react";
 
-import { CategoryBadge } from "@/components/category-badge";
 import { CategoryInstall } from "@/components/skills/category-install";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
+import { StateMessage } from "@/components/state-message";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 import type { Category, Skill } from "@/lib/api";
-import { categoryStyle } from "@/lib/category-color";
-import { cn } from "@/lib/cn";
-import {
-  categoryFacets,
-  filterSkills,
-  groupByCategory,
-  sortSkills,
-  UNCATEGORIZED,
-  type SortKey,
-} from "@/lib/skills-query";
+import { pluralize } from "@/lib/format";
+import { categoryFacets, filterSkills, groupByCategory, sortSkills, type SortKey } from "@/lib/skills-query";
+
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2";
 
 /** `categoryInstalls` holds the install-all commands the API offers for each category. */
 export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; categoryInstalls: Category[] }) {
@@ -47,164 +45,142 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
 
   if (skills.length === 0) {
     return (
-      <div className="mx-auto mt-16 max-w-md rounded-lg border border-dashed border-input p-8 text-center">
-        <p className="font-medium text-foreground">The directory is empty</p>
-        <p className="mt-1 text-sm text-pretty text-muted-foreground">
-          Add folders with a SKILL.md to your skills directory, or import one from GitHub with the button above.
-        </p>
-      </div>
+      <StateMessage
+        icon={FolderOpenIcon}
+        title="No skills yet"
+        description="Import a skill from your computer or from GitHub and it will show up here."
+      />
     );
   }
 
   return (
     <div
-      className="grid animate-fade-in gap-8 lg:grid-cols-[13rem_1fr]"
+      className="flex flex-col gap-10"
       onKeyDown={(e) => {
-        if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
+        if (e.key === "/" && !(e.target instanceof HTMLInputElement)) {
           e.preventDefault();
           searchRef.current?.focus();
         }
       }}
     >
-      {/* Categories */}
-      <aside className="lg:sticky lg:top-20 lg:self-start">
-        <p className="mb-2 font-mono text-[11px] text-muted-foreground/70 uppercase">Categories</p>
-        <ul className="flex flex-wrap gap-1 lg:flex-col">
-          {allCategories.map((cat) => {
-            const active = categories.includes(cat.name);
-            return (
-              <li key={cat.name}>
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(cat.name)}
-                  aria-pressed={active}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-md border px-2.5 py-1.5 text-left text-sm transition-colors",
-                    active
-                      ? "border-input bg-accent text-foreground"
-                      : "border-transparent text-foreground/80 hover:bg-accent",
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    {cat.name !== UNCATEGORIZED && (
-                      <span style={categoryStyle(cat.name)} className="category-dot size-2 shrink-0 rounded-full" />
-                    )}
-                    <span className="truncate">{cat.name}</span>
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">{cat.count}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
-
-      <section className="min-w-0">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="relative min-w-60 flex-1">
-            <span className="sr-only">Search skills</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/70" />
-            <input
+          <div className="relative min-w-60 flex-1">
+            <HugeiconsIcon
+              icon={Search01Icon}
+              strokeWidth={2}
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
               ref={searchRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search names, descriptions, categories"
-              className="h-9 w-full rounded-md border border-transparent bg-muted pr-9 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-ring"
+              aria-label="Search skills"
+              placeholder="Search skills"
+              autoComplete="off"
+              spellCheck={false}
+              className="pr-10 pl-9"
             />
-            <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[11px] text-muted-foreground/70">
-              /
-            </kbd>
-          </label>
+            <Kbd className="absolute top-1/2 right-3 -translate-y-1/2">/</Kbd>
+          </div>
           <SortSelect value={sort} onChange={setSort} />
-          <div
-            className="flex h-9 items-center rounded-md border border-border bg-card p-0.5"
-            role="group"
-            aria-label="Layout"
-          >
-            <button
-              type="button"
+          <div className="flex items-center gap-1" role="group" aria-label="Layout">
+            <Button
+              variant={grouped ? "secondary" : "ghost"}
+              size="icon"
               aria-label="Group by category"
               aria-pressed={grouped}
               onClick={() => setGrouped(true)}
-              className={cn(
-                "rounded p-1.5 text-muted-foreground hover:text-foreground",
-                grouped && "bg-muted text-foreground",
-              )}
             >
-              <Rows3 className="size-4" />
-            </button>
-            <button
-              type="button"
+              <HugeiconsIcon icon={ListViewIcon} strokeWidth={2} />
+            </Button>
+            <Button
+              variant={grouped ? "ghost" : "secondary"}
+              size="icon"
               aria-label="Show as one grid"
               aria-pressed={!grouped}
               onClick={() => setGrouped(false)}
-              className={cn(
-                "rounded p-1.5 text-muted-foreground hover:text-foreground",
-                !grouped && "bg-muted text-foreground",
-              )}
             >
-              <LayoutGrid className="size-4" />
-            </button>
+              <HugeiconsIcon icon={GridViewIcon} strokeWidth={2} />
+            </Button>
           </div>
         </div>
 
-        <div className="mt-3 flex min-h-7 flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span className="tabular-nums">
-            {results.length} of {skills.length} skills
-          </span>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Categories">
+          {allCategories.map((cat) => {
+            const active = categories.includes(cat.name);
+            return (
+              <Button
+                key={cat.name}
+                variant={active ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={active}
+                onClick={() => toggleCategory(cat.name)}
+              >
+                {cat.name}
+                <span className="text-xs text-muted-foreground tabular-nums">{cat.count}</span>
+              </Button>
+            );
+          })}
+        </div>
+
+        <div className="flex min-h-8 flex-wrap items-center gap-2">
+          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+            {filtering
+              ? `${results.length} of ${pluralize(skills.length, "skill")}`
+              : pluralize(skills.length, "skill")}
+          </p>
+          {filtering && (
+            <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={clearAll}>
+              Clear filters
+            </Button>
+          )}
           {!grouped && categories.length === 1 && installs.get(categories[0]) && (
             <div className="ml-auto">
               <CategoryInstall category={installs.get(categories[0])!} />
             </div>
           )}
-          {filtering && (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-            >
-              Clear filters
-            </button>
-          )}
         </div>
+      </div>
 
-        {results.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-dashed border-input p-8 text-center">
-            <p className="text-foreground/80">No skills match these filters.</p>
-            <button
-              type="button"
-              onClick={clearAll}
-              className="mt-3 inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-sm hover:bg-accent"
-            >
+      {results.length === 0 ? (
+        <StateMessage
+          icon={Search01Icon}
+          title="No skills match"
+          description="Try different words, or clear the filters."
+          action={
+            <Button variant="secondary" onClick={clearAll}>
               Clear filters
-            </button>
-          </div>
-        ) : (
-          <div className="mt-4 flex flex-col gap-10">
-            {groups.map((group) => (
-              <div key={group.category || "all"}>
-                {grouped && (
-                  <div className="mb-3 flex items-center gap-3">
-                    <h2>
-                      <CategoryBadge name={group.category} className="px-2 py-0.5 text-xs" />
-                    </h2>
-                    <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">
-                      {group.skills.length}
-                    </span>
-                    <div className="flex-1 border-t border-border" />
-                    {installs.get(group.category) && <CategoryInstall category={installs.get(group.category)!} />}
-                  </div>
-                )}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {group.skills.map((skill) => (
-                    <SkillCard key={skill.name} skill={skill} />
-                  ))}
-                </div>
+            </Button>
+          }
+        />
+      ) : (
+        groups.map((group) => (
+          <section
+            key={group.category || "all"}
+            aria-label={grouped ? group.category : "Skills"}
+            className="flex flex-col gap-4"
+          >
+            {grouped && (
+              <div className="flex min-h-8 items-center justify-between gap-3">
+                <h2 className="truncate text-sm font-medium">
+                  {group.category}
+                  <span className="font-normal text-muted-foreground tabular-nums"> · {group.skills.length}</span>
+                </h2>
+                {installs.get(group.category) && <CategoryInstall category={installs.get(group.category)!} />}
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            )}
+            <ul className={GRID}>
+              {group.skills.map((skill) => (
+                <li key={skill.name}>
+                  <SkillCard skill={skill} showCategory={!grouped} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
     </div>
   );
 }
