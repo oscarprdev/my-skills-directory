@@ -1,13 +1,22 @@
 import Link from "next/link";
 
 import { CopyButton } from "@/components/copy-button";
+import { SkillActions } from "@/components/skills/skill-actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
 import { formatDate, UNCATEGORIZED } from "@/lib/skills-query";
 
-/** A skill tile: name, a short caption, its description and a hover-revealed copy button for the install command. */
-export function SkillCard({ skill, showCategory = false }: { skill: Skill; showCategory?: boolean }) {
+/** A skill tile: name, a short caption, its description and hover-revealed buttons to copy its install command and edit or delete it. */
+export function SkillCard({
+  skill,
+  categories,
+  showCategory = false,
+}: {
+  skill: Skill;
+  categories: string[];
+  showCategory?: boolean;
+}) {
   const caption = [
     showCategory ? skill.category || UNCATEGORIZED : null,
     pluralize(skill.fileCount, "file"),
@@ -16,7 +25,7 @@ export function SkillCard({ skill, showCategory = false }: { skill: Skill; showC
 
   return (
     <article className="group/item relative flex h-full flex-col gap-3 rounded-2xl bg-muted/60 p-4 transition-colors hover:bg-muted">
-      <div className="flex min-w-0 flex-col gap-0.5 pr-9">
+      <div className="flex min-w-0 flex-col gap-0.5 pr-20">
         <h3 className="truncate text-sm font-medium" title={skill.name}>
           <Link
             href={`/skills/${skill.name}`}
@@ -30,12 +39,14 @@ export function SkillCard({ skill, showCategory = false }: { skill: Skill; showC
       <p className="line-clamp-3 text-sm text-pretty text-muted-foreground">
         {skill.description || "No description in SKILL.md."}
       </p>
-      <CopyButton
-        value={skill.install.project}
-        label={`Copy install command for ${skill.name}`}
-        variant="secondary"
-        className="absolute top-3 right-3 z-10 opacity-0 transition-opacity group-hover/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-      />
+      <div className="absolute top-3 right-3 z-10 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-data-[popup-open]:opacity-100 pointer-coarse:opacity-100">
+        <CopyButton
+          value={skill.install.project}
+          label={`Copy install command for ${skill.name}`}
+          variant="secondary"
+        />
+        <SkillActions skill={skill} categories={categories} />
+      </div>
     </article>
   );
 }

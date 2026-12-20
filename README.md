@@ -18,7 +18,7 @@ make dev                    # UI on http://localhost:3000
 
 **Overview.** Skills appear as tiles grouped under their category. Search matches name, description and category. Filter by category (any of), sort by name, last update or file count, and switch between grouped and flat layouts. Press `/` to focus search. Every category group has an **Install all** button with the commands that install all of its skills at once.
 
-**Skill detail.** Browse every file of a skill, read SKILL.md rendered, change its category, copy install commands or download the tarball.
+**Skill detail.** Browse every file of a skill, read SKILL.md rendered, edit its name and category or delete it from the three-dots menu, copy install commands or download the tarball.
 
 **Import.** The Import button on the overview is a menu: *From my computer* or *From GitHub*. From your computer, drop one or more skill folders on the dialog, or a folder that holds several: every folder with a SKILL.md at its top becomes its own skill, uploaded in parallel with the same category. Dropping never triggers the browser's "upload files?" confirmation, browsing for a folder does (that prompt is the browser's and cannot be disabled). Limits per skill: 200 files, 2 MB per file, 20 MB.
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { SkillActions } from "@/components/skills/skill-actions";
 import { SkillDetailView } from "@/components/skills/skill-detail";
 import {
   Breadcrumb,
@@ -71,17 +72,20 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="truncate text-3xl font-semibold text-balance" title={result.skill.name}>
-            {result.skill.name}
-          </h1>
-          <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
-          {result.skill.description && (
-            <p className="mt-1 max-w-3xl text-sm text-pretty text-muted-foreground">{result.skill.description}</p>
-          )}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h1 className="truncate text-3xl font-semibold text-balance" title={result.skill.name}>
+              {result.skill.name}
+            </h1>
+            <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
+          </div>
+          <SkillActions skill={result.skill} categories={categories} />
         </div>
+        {result.skill.description && (
+          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{result.skill.description}</p>
+        )}
       </header>
-      <SkillDetailView skill={result.skill} categories={categories} />
+      <SkillDetailView skill={result.skill} />
     </>
   );
 }

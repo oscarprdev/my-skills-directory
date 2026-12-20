@@ -6,12 +6,11 @@ import { useCallback, useState } from "react";
 
 import { FileContent, FileTree, useFileContents } from "@/components/file-viewer";
 import { InstallSlip } from "@/components/install-slip";
-import { MetaEditor } from "@/components/skills/meta-editor";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { browserApi, type SkillDetail } from "@/lib/api";
 
-export function SkillDetailView({ skill, categories }: { skill: SkillDetail; categories: string[] }) {
+export function SkillDetailView({ skill }: { skill: SkillDetail }) {
   const [selected, setSelected] = useState("SKILL.md");
   const load = useCallback((path: string) => browserApi.getSkillFile(skill.name, path), [skill.name]);
   const file = useFileContents(load, selected === "SKILL.md" ? "" : selected);
@@ -59,11 +58,6 @@ export function SkillDetailView({ skill, categories }: { skill: SkillDetail; cat
             <HugeiconsIcon icon={Download01Icon} strokeWidth={2} data-icon="inline-start" />
             Download
           </Button>
-        </section>
-
-        <section className="flex flex-col gap-4">
-          <h2 className="text-sm font-medium">Category</h2>
-          <MetaEditor key={skill.category} skill={skill} categories={categories} />
         </section>
       </aside>
     </div>

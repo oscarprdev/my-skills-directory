@@ -13,7 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import type { Category, Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
-import { categoryFacets, filterSkills, groupByCategory, sortSkills, type SortKey } from "@/lib/skills-query";
+import {
+  categoryFacets,
+  filterSkills,
+  groupByCategory,
+  sortSkills,
+  UNCATEGORIZED,
+  type SortKey,
+} from "@/lib/skills-query";
 
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2";
 
@@ -26,6 +33,10 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
   const searchRef = useRef<HTMLInputElement>(null);
 
   const allCategories = useMemo(() => categoryFacets(skills), [skills]);
+  const categoryNames = useMemo(
+    () => allCategories.filter((c) => c.name !== UNCATEGORIZED).map((c) => c.name),
+    [allCategories],
+  );
   const installs = useMemo(() => new Map(categoryInstalls.map((c) => [c.name, c])), [categoryInstalls]);
   const results = useMemo(
     () => sortSkills(filterSkills(skills, { search, categories, sort }), sort),
@@ -174,7 +185,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
             <ul className={GRID}>
               {group.skills.map((skill) => (
                 <li key={skill.name}>
-                  <SkillCard skill={skill} showCategory={!grouped} />
+                  <SkillCard skill={skill} categories={categoryNames} showCategory={!grouped} />
                 </li>
               ))}
             </ul>
