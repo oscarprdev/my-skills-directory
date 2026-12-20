@@ -2,11 +2,11 @@
 
 A directory for Claude agent skills: browse them in a grid grouped by category, filter and search them, import skills from your computer or GitHub, and install any skill into a project with one command.
 
-This repo is the Next.js UI. The Go API that stores and serves the skills lives in [my-skills-directory-backend](https://github.com/oscarprdev/my-skills-directory-backend).
+This repo is the Next.js UI. The Go API that stores and serves the skills lives in [my-skills-directory-backend](https://github.com/oscarprdev/my-skills-directory-backend). Signing in goes through [Auth Manager](https://github.com/oscarprdev/auth-manager), the Better Auth server shared by all my apps, so one account works everywhere.
 
 ## Quick start
 
-Requirements: Node 20+ and pnpm, plus the API running (see the backend repo, `make dev` there starts it on `http://localhost:8787`).
+Requirements: Node 24 and pnpm, plus the API running (see the backend repo, `make dev` there starts it on `http://localhost:8787`).
 
 ```bash
 cp .env.example .env
@@ -36,11 +36,20 @@ curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --globa
 
 ## Configuration
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8787` | API URL the UI calls. A bare host gets `https://` added |
+| Variable              | Default                                | Purpose                                                                                                  |
+| --------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8787`                | API URL the UI calls. A bare host gets `https://` added                                                  |
+| `AUTH_URL`            | `https://tiny-auth-manager.vercel.app` | Auth Manager, where accounts live                                                                        |
+| `AUTH_APP_ID`         | `my-skills-directory`                  | This app's slug in Auth Manager, sent as `x-app-id`                                                      |
+| `APP_URL`             | Vercel's production URL, else `http://localhost:3000` | This app's public URL, where verification links come back to. Must be a registered origin of the app |
 
-Locally it is read from `.env` through the Makefile. On Vercel set it in the project environment.
+Locally they are read from `.env` through the Makefile. On Vercel set them in the project environment.
+
+## Sign-in
+
+Every page needs a signed-in user. The login page posts the email and password to Auth Manager from a Server Action, keeps the bearer token it returns in a 30-day HttpOnly cookie on this domain, and every request asks Auth Manager whether the token is still valid. New accounts verify their email before they can sign in, forgotten passwords go through Auth Manager's hosted page, and signing out ends the session there too. `proxy.ts` redirects visitors without the cookie early; the pages check the session again inside their `Suspense` boundaries.
+
+The API itself has no sign-in yet: the UI calls it from the browser as before.
 
 ## Architecture
 
@@ -49,8 +58,14 @@ Next.js 16 with Cache Components. Pages fetch from the API on the server inside 
 ## Development
 
 ```bash
-make test   # eslint + next build
+make test   # format check, oxlint, types, unit tests and build, the same as CI
+make e2e    # Playwright against a production build and a fake Auth Manager
 ```
+
+- **Before each commit:** lefthook (installed by `make install`) checks the formatting of staged files, runs oxlint and the unit tests, and commitlint requires a [Conventional Commit](https://www.conventionalcommits.org) message.
+- **On GitHub:** [CI](.github/workflows/ci.yml) runs the checks and the end-to-end tests on every push to `main` and every pull request.
+- **Unit tests** (Vitest) sit next to the code as `*.test.ts`, starting with the Auth Manager client in `web/lib/auth/`.
+- **End-to-end tests** (Playwright, `web/e2e/`) cover signing in: one happy path and one wrong password, against `web/e2e/fake-auth.ts`.
 
 ## Deployment
 
