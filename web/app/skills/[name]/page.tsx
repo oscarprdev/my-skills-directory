@@ -1,24 +1,26 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SkillDetailView } from "@/components/skills/skill-detail";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
 import { requireSession } from "@/lib/auth/session";
-import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
+import { pluralize } from "@/lib/format";
+import { categoryFacets, categoryOf, formatDate, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-8">
-      <Link
-        href="/"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        All skills
-      </Link>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
       <Suspense fallback={<DetailSkeleton />}>
         <SkillLoader params={params} />
       </Suspense>
@@ -36,20 +38,47 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
 
   if (!result.ok) {
     if (result.error instanceof ApiError && (result.error.status === 404 || result.error.status === 400)) notFound();
-    return <ApiUnavailable message={result.error instanceof ApiError ? result.error.message : "Unexpected error."} />;
+    return (
+      <ApiUnavailable
+        message={
+          result.error instanceof ApiError ? result.error.message : "Something went wrong. Try again in a moment."
+        }
+      />
+    );
   }
 
   const categories = categoryFacets(result.all)
     .map((c) => c.name)
     .filter((c) => c !== UNCATEGORIZED);
+  const summary = [
+    categoryOf(result.skill),
+    pluralize(result.skill.fileCount, "file"),
+    formatDate(result.skill.updatedAt),
+  ];
 
   return (
     <>
-      <header className="mb-8">
-        <h1 className="font-mono text-2xl font-medium text-balance text-foreground">{result.skill.name}</h1>
-        {result.skill.description && (
-          <p className="mt-2 max-w-3xl text-pretty text-foreground/80">{result.skill.description}</p>
-        )}
+      <header className="flex flex-col gap-6">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href="/" />}>Skills</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="truncate">{result.skill.name}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="truncate text-3xl font-semibold text-balance" title={result.skill.name}>
+            {result.skill.name}
+          </h1>
+          <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
+          {result.skill.description && (
+            <p className="mt-1 max-w-3xl text-sm text-pretty text-muted-foreground">{result.skill.description}</p>
+          )}
+        </div>
       </header>
       <SkillDetailView skill={result.skill} categories={categories} />
     </>
@@ -58,13 +87,18 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
 
 function DetailSkeleton() {
   return (
-    <div>
-      <div className="h-8 w-64 rounded bg-muted" />
-      <div className="mt-3 h-4 w-2/3 rounded bg-muted" />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
-        <div className="h-40 rounded bg-muted" />
-        <div className="h-96 rounded-lg border border-border bg-card" />
-        <div className="h-64 rounded bg-muted" />
+    <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading skill">
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-5 w-40" />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+      </div>
+      <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+        <Skeleton className="h-40" />
+        <Skeleton className="h-96" />
+        <Skeleton className="h-64" />
       </div>
     </div>
   );

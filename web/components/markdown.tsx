@@ -1,7 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (

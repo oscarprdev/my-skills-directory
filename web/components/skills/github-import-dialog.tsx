@@ -1,18 +1,14 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState, useTransition } from "react";
 
-import {
-  DialogHeader,
-  ImportDialogFrame,
-  ImportDone,
-  ImportMetaFields,
-  inputClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/skills/import-parts";
+import { ImportDialogFrame, ImportDone, ImportHeader, ImportMetaFields } from "@/components/skills/import-parts";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError, type Skill } from "@/lib/api";
 
 const EXAMPLE_URL = "https://github.com/owner/repo/blob/main/skills/review/SKILL.md";
@@ -24,7 +20,7 @@ type Props = {
 };
 
 export function GitHubImportDialog({ open, onOpenChange, categories }: Props) {
-  // Changing the key remounts the form, which is how "Import another" starts over.
+  // Changing the key remounts the form, which is how “Import more” starts over.
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
@@ -35,13 +31,14 @@ export function GitHubImportDialog({ open, onOpenChange, categories }: Props) {
 
 function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onAnother: () => void }) {
   const router = useRouter();
+  const urlId = useId();
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [conflict, setConflict] = useState(false);
   const [overwrite, setOverwrite] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [importing, startTransition] = useTransition();
   const [imported, setImported] = useState<Skill | null>(null);
 
   function clearConflict() {
@@ -49,78 +46,80 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
     setOverwrite(false);
   }
 
-  async function submit() {
-    setImporting(true);
+  function submit() {
     setError(null);
-    try {
-      const skill = await api.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
-      setImported(skill);
-      router.refresh();
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && !overwrite) {
-        setConflict(true);
-        setError(`${err.message}. Tick replace to overwrite it, or pick another name.`);
-      } else {
-        setError(err instanceof Error ? err.message : "Could not import the skill.");
+    startTransition(async () => {
+      try {
+        const skill = await api.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
+        setImported(skill);
+        router.refresh();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409 && !overwrite) {
+          setConflict(true);
+          setError(`${err.message}. Replace it, or choose another name.`);
+        } else {
+          setError(err instanceof Error ? err.message : "Couldn't import the skill. Try again.");
+        }
       }
-    } finally {
-      setImporting(false);
-    }
+    });
   }
 
   if (imported) return <ImportDone skills={[imported]} onAnother={onAnother} />;
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="grid gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        void submit();
+        submit();
       }}
     >
-      <DialogHeader
+      <ImportHeader
         title="Import from GitHub"
         description="Paste the link to a skill's SKILL.md or to its folder. The whole folder is copied into your directory."
       />
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs text-muted-foreground">GitHub link</span>
-        <input
-          value={url}
-          onChange={(e) => {
-            setUrl(e.target.value);
+      <div className="grid gap-3">
+        <div className="grid">
+          <FieldLabel htmlFor={urlId} className="sr-only">
+            GitHub link
+          </FieldLabel>
+          <Input
+            id={urlId}
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              clearConflict();
+            }}
+            type="url"
+            required
+            autoFocus
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={EXAMPLE_URL}
+          />
+        </div>
+        <ImportMetaFields
+          name={name}
+          onNameChange={(value) => {
+            setName(value);
             clearConflict();
           }}
-          type="url"
-          required
-          autoFocus
-          placeholder={EXAMPLE_URL}
-          className={`${inputClass} font-mono text-xs`}
+          category={category}
+          onCategoryChange={setCategory}
+          categories={categories}
+          conflict={conflict}
+          overwrite={overwrite}
+          onOverwriteChange={setOverwrite}
+          error={error}
         />
-      </label>
-      <ImportMetaFields
-        name={name}
-        onNameChange={(value) => {
-          setName(value);
-          clearConflict();
-        }}
-        category={category}
-        onCategoryChange={setCategory}
-        categories={categories}
-        conflict={conflict}
-        overwrite={overwrite}
-        onOverwriteChange={setOverwrite}
-        error={error}
-      />
-      <div className="flex justify-end gap-2">
-        <Dialog.Close className={secondaryButtonClass}>Cancel</Dialog.Close>
-        <button
-          type="submit"
-          disabled={importing || !url.trim() || (conflict && !overwrite)}
-          className={primaryButtonClass}
-        >
-          {importing ? "Importing…" : "Import"}
-        </button>
       </div>
+      <DialogFooter>
+        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <Button type="submit" disabled={importing || !url.trim() || (conflict && !overwrite)}>
+          {importing && <Spinner data-icon="inline-start" />}
+          Import
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

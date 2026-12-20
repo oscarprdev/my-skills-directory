@@ -16,7 +16,7 @@ make dev                    # UI on http://localhost:3000
 
 ## Features
 
-**Overview.** Skills appear as cards grouped under their category, each category shown as a colored badge. Search matches name, description and category. Filter by category (any of), sort by name, last update or file count, and switch between grouped and flat layouts. Press `/` to focus search. Every category group has an **Install all** button with the commands that install all of its skills at once.
+**Overview.** Skills appear as tiles grouped under their category. Search matches name, description and category. Filter by category (any of), sort by name, last update or file count, and switch between grouped and flat layouts. Press `/` to focus search. Every category group has an **Install all** button with the commands that install all of its skills at once.
 
 **Skill detail.** Browse every file of a skill, read SKILL.md rendered, change its category, copy install commands or download the tarball.
 
@@ -55,7 +55,7 @@ The API itself has no sign-in yet: the UI calls it from the browser as before.
 
 ## Architecture
 
-Next.js 16 with Cache Components. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call the API from the browser, so the API must allow this origin in its `ALLOWED_ORIGIN`.
+Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hugeicons and Tailwind v4. It follows the tiny-bucket look: warm neutrals, fills and spacing instead of borders, light and dark by system setting. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call the API from the browser, so the API must allow this origin in its `ALLOWED_ORIGIN`.
 
 ## Development
 

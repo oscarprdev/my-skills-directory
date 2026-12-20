@@ -1,21 +1,18 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
-import { Check, FolderUp, Loader2, X } from "lucide-react";
+import { Cancel01Icon, FolderUploadIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import {
-  DialogHeader,
-  ImportDialogFrame,
-  ImportDone,
-  ImportMetaFields,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/skills/import-parts";
+import { ImportDialogFrame, ImportDone, ImportHeader, ImportMetaFields } from "@/components/skills/import-parts";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError, type Skill } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { formatBytes, pluralize } from "@/lib/format";
 import { fromPicker, groupSkills, readDropped, type PickedFile, type PickedSkill } from "@/lib/skill-folders";
+import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
@@ -30,19 +27,13 @@ type Status =
   | { state: "error"; message: string };
 
 export function UploadImportDialog({ open, onOpenChange, categories }: Props) {
-  // Changing the key remounts the form, which is how "Import more" starts over.
+  // Changing the key remounts the form, which is how “Import more” starts over.
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
       <UploadForm key={round} categories={categories} onAnother={() => setRound((r) => r + 1)} />
     </ImportDialogFrame>
   );
-}
-
-function formatBytes(bytes: number) {
-  return bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onAnother: () => void }) {
@@ -69,9 +60,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
   function add(files: PickedFile[]) {
     const found = groupSkills(files);
     if (found.length === 0) {
-      setNotice(
-        "No SKILL.md found there. Pick or drop a skill's folder, or a folder that holds several skill folders.",
-      );
+      setNotice("No SKILL.md found there. Choose or drop a skill's folder, or a folder that holds several.");
       return;
     }
     setNotice(null);
@@ -86,7 +75,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
     try {
       add(await readDropped(e.dataTransfer.items));
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Could not read what you dropped.");
+      setNotice(err instanceof Error ? err.message : "Couldn't read what you dropped. Try again.");
     } finally {
       setScanning(false);
     }
@@ -116,7 +105,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
           });
           return [item.id, { state: "done", skill }];
         } catch (err) {
-          const message = err instanceof Error ? err.message : "Could not import this skill.";
+          const message = err instanceof Error ? err.message : "Couldn't import this skill. Try again.";
           if (err instanceof ApiError && err.status === 409 && !overwrite) {
             return [item.id, { state: "conflict", message }];
           }
@@ -132,11 +121,11 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
 
   if (items.length > 0 && done.length === items.length) return <ImportDone skills={done} onAnother={onAnother} />;
 
-  const label = pending.length === 1 ? "Import 1 skill" : `Import ${pending.length} skills`;
+  const label = `Import ${pluralize(pending.length, "skill")}`;
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="grid gap-6"
       // Missing the drop zone by a few pixels must not make the browser open the dropped folder.
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => e.preventDefault()}
@@ -145,12 +134,12 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
         void submit();
       }}
     >
-      <DialogHeader
+      <ImportHeader
         title="Import from your computer"
         description="Drop one or more skill folders, or a folder that holds several. Each becomes its own skill, with the same category."
       />
 
-      <div className="flex flex-col gap-2">
+      <div className="grid gap-3">
         <input
           ref={inputRef}
           type="file"
@@ -173,58 +162,75 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => void onDrop(e)}
           className={cn(
-            "flex flex-col items-center gap-2 rounded-md border border-dashed px-4 py-6 text-center transition-colors",
-            dragging ? "border-ring bg-accent" : "border-input",
+            "flex flex-col items-center gap-3 rounded-2xl px-4 py-8 text-center transition-colors",
+            dragging ? "bg-muted" : "bg-muted/60",
           )}
         >
           {scanning ? (
-            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+            <Spinner className="size-6 text-muted-foreground" />
           ) : (
-            <FolderUp className="size-5 text-muted-foreground" />
+            <HugeiconsIcon
+              icon={FolderUploadIcon}
+              strokeWidth={1.5}
+              aria-hidden
+              className="size-6 text-muted-foreground"
+            />
           )}
-          <p className="text-sm text-foreground/80">
-            {scanning ? "Reading folders…" : "Drop several skill folders here"}
+          <p className="text-sm text-pretty" aria-live="polite">
+            {scanning ? "Reading folders" : "Drop skill folders here"}
           </p>
-          <button type="button" onClick={() => inputRef.current?.click()} className={secondaryButtonClass}>
-            {items.length > 0 ? "Add another folder" : "Browse for a folder"}
-          </button>
-          <p className="max-w-xs text-[11px] text-pretty text-muted-foreground/70">
-            Browsers only let you pick one folder at a time. To add many at once, select them in Finder and drop them
-            here, or browse for the folder that contains them all. Dropping never shows the browser&apos;s confirmation.
+          <Button type="button" variant="secondary" size="sm" onClick={() => inputRef.current?.click()}>
+            {items.length > 0 ? "Add another folder" : "Choose a folder"}
+          </Button>
+          <p className="max-w-xs text-xs text-pretty text-muted-foreground">
+            Browsers pick one folder at a time. To add several at once, drop them here or choose the folder that holds
+            them all.
           </p>
         </div>
-        {notice && <p className="text-xs text-pretty text-destructive">{notice}</p>}
+        {notice && (
+          <p role="alert" className="text-sm text-pretty text-destructive">
+            {notice}
+          </p>
+        )}
       </div>
 
       {items.length > 0 && (
-        <ul className="max-h-48 overflow-y-auto rounded-md border border-border">
+        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {items.map((item) => {
             const status = statuses[item.id];
             const message =
               item.problem ?? (status?.state === "conflict" || status?.state === "error" ? status.message : null);
             return (
-              <li key={item.id} className="flex items-start gap-3 border-b border-border px-3 py-2 last:border-b-0">
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-baseline justify-between gap-3 font-mono text-xs">
-                    <span className="truncate text-foreground">{item.folder}/</span>
-                    <span className="shrink-0 text-muted-foreground tabular-nums">
-                      {item.files.length} {item.files.length === 1 ? "file" : "files"} · {formatBytes(item.bytes)}
-                    </span>
+              <li key={item.id} className="flex items-start gap-3 rounded-2xl bg-muted/60 py-2.5 pr-2.5 pl-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <p className="truncate text-sm font-medium" title={item.folder}>
+                    {item.folder}
                   </p>
-                  {message && <p className="mt-1 text-[11px] text-pretty text-destructive">{message}</p>}
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {pluralize(item.files.length, "file")} · {formatBytes(item.bytes)}
+                  </p>
+                  {message && (
+                    <p role="alert" className="text-xs text-pretty text-destructive">
+                      {message}
+                    </p>
+                  )}
                 </div>
-                <div className="flex size-5 shrink-0 items-center justify-center">
-                  {status?.state === "uploading" && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
-                  {status?.state === "done" && <Check className="size-3.5 text-foreground" />}
+                <div className="flex size-6 shrink-0 items-center justify-center">
+                  {status?.state === "uploading" && <Spinner className="size-4 text-muted-foreground" />}
+                  {status?.state === "done" && (
+                    <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} aria-label="Imported" className="size-4" />
+                  )}
                   {status?.state !== "uploading" && status?.state !== "done" && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={() => remove(item.id)}
-                      aria-label={`Remove ${item.folder}`}
-                      className="text-muted-foreground hover:text-foreground"
+                      aria-label={`Remove “${item.folder}”`}
+                      className="text-muted-foreground"
                     >
-                      <X className="size-3.5" />
-                    </button>
+                      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                    </Button>
                   )}
                 </div>
               </li>
@@ -246,16 +252,13 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
         error={null}
       />
 
-      <div className="flex justify-end gap-2">
-        <Dialog.Close className={secondaryButtonClass}>{done.length > 0 ? "Close" : "Cancel"}</Dialog.Close>
-        <button
-          type="submit"
-          disabled={importing || pending.length === 0 || (hasConflict && !overwrite)}
-          className={primaryButtonClass}
-        >
-          {importing ? "Importing…" : pending.length === 0 ? "Import" : label}
-        </button>
-      </div>
+      <DialogFooter>
+        <DialogClose render={<Button variant="ghost" />}>{done.length > 0 ? "Close" : "Cancel"}</DialogClose>
+        <Button type="submit" disabled={importing || pending.length === 0 || (hasConflict && !overwrite)}>
+          {importing && <Spinner data-icon="inline-start" />}
+          {pending.length === 0 ? "Import" : label}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

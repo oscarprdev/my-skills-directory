@@ -18,7 +18,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 | Work | Skills |
 |------|--------|
 | Any task | `implement-task`, `work-unit-commits` |
-| UI in `web/` | `frontend-craft` → `interface-design` and `baseline-ui` |
+| UI in `web/` | `tiny-bucket-ui` (the look, patterns and wording this app follows), then `frontend-craft` → `interface-design` and `baseline-ui` |
 | Next.js code | `web/AGENTS.md` and the bundled docs in `web/node_modules/next/dist/docs/` (Next 16, Cache Components on) |
 
 ## Structure
@@ -26,7 +26,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 ```
 web/                         Next.js UI
   app/                       routes (overview grid, skill detail, login, signup)
-  components/                UI components; `components/skills/` holds the skill-specific ones
+  components/                UI components; `components/ui/` is shadcn `base-maia` (add with the shadcn CLI), `components/skills/` holds the skill-specific ones
   lib/api.ts                 typed client for the API, reads NEXT_PUBLIC_API_URL
   lib/auth/                  Auth Manager client, session cookie and checks
   e2e/                       Playwright tests and the fake Auth Manager

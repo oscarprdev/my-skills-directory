@@ -1,11 +1,13 @@
 "use client";
 
-import { FileCode2, FileText, Folder } from "lucide-react";
+import { File01Icon, FileScriptIcon, Folder01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
 
 import { Markdown, splitFrontmatter } from "@/components/markdown";
 import type { SkillFile } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { formatBytes } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type TreeNode = { name: string; path: string; children: TreeNode[]; file?: SkillFile };
 
@@ -34,10 +36,6 @@ function buildTree(files: SkillFile[]): TreeNode[] {
   return sort(root.children);
 }
 
-function formatSize(bytes: number) {
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-}
-
 export function FileTree({
   files,
   selected,
@@ -55,45 +53,46 @@ export function FileTree({
             type="button"
             onClick={() => onSelect(node.path)}
             aria-current={selected === node.path ? "true" : undefined}
-            style={{ paddingLeft: `${depth * 14 + 8}px` }}
+            style={{ paddingLeft: `${depth * 14 + 12}px` }}
             className={cn(
-              "flex w-full items-center gap-2 rounded py-1 pr-2 text-left font-mono text-xs text-foreground/80 hover:bg-accent",
-              selected === node.path && "bg-accent text-foreground",
+              "flex w-full items-center gap-2.5 rounded-xl py-2 pr-3 text-left text-sm transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              selected === node.path && "bg-muted",
             )}
           >
-            {node.name.endsWith(".md") ? (
-              <FileText className="size-3.5 shrink-0 text-muted-foreground/70" />
-            ) : (
-              <FileCode2 className="size-3.5 shrink-0 text-muted-foreground/70" />
-            )}
+            <HugeiconsIcon
+              icon={node.name.endsWith(".md") ? File01Icon : FileScriptIcon}
+              strokeWidth={1.5}
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground"
+            />
             <span className="truncate">{node.name}</span>
-            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground/70 tabular-nums">
-              {formatSize(node.file.size)}
+            <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+              {formatBytes(node.file.size)}
             </span>
           </button>
         </li>
       ) : (
         <li key={node.path}>
           <div
-            style={{ paddingLeft: `${depth * 14 + 8}px` }}
-            className="flex items-center gap-2 py-1 font-mono text-xs text-muted-foreground"
+            style={{ paddingLeft: `${depth * 14 + 12}px` }}
+            className="flex items-center gap-2.5 py-2 text-sm text-muted-foreground"
           >
-            <Folder className="size-3.5 shrink-0" />
-            {node.name}/
+            <HugeiconsIcon icon={Folder01Icon} strokeWidth={1.5} aria-hidden className="size-4 shrink-0" />
+            {node.name}
           </div>
           <ul>{render(node.children, depth + 1)}</ul>
         </li>
       ),
     );
 
-  return <ul className="flex flex-col gap-px">{render(buildTree(files), 0)}</ul>;
+  return <ul className="flex flex-col gap-0.5">{render(buildTree(files), 0)}</ul>;
 }
 
 /** Shows one file: Markdown is rendered (with the SKILL.md header as a title block), anything else as code. */
 export function FileContent({ path, content }: { path: string; content: string }) {
   if (!path.endsWith(".md")) {
     return (
-      <pre className="overflow-x-auto rounded-md border border-border/50 bg-muted p-4 font-mono text-[13px] leading-relaxed text-foreground/80">
+      <pre className="overflow-x-auto rounded-2xl bg-muted p-5 font-mono text-[0.8125rem] leading-relaxed">
         {content}
       </pre>
     );
@@ -102,10 +101,10 @@ export function FileContent({ path, content }: { path: string; content: string }
   return (
     <div>
       {(name || description) && (
-        <div className="mb-6 rounded-md border border-border bg-popover p-4">
-          <p className="font-mono text-[11px] text-muted-foreground/70 uppercase">Frontmatter</p>
-          {name && <p className="mt-1 font-mono text-sm text-foreground">{name}</p>}
-          {description && <p className="mt-1 text-sm text-pretty text-foreground/80">{description}</p>}
+        <div className="mb-8 flex flex-col gap-1.5 rounded-2xl bg-muted/60 p-5">
+          <p className="text-xs text-muted-foreground">Frontmatter</p>
+          {name && <p className="font-mono text-sm font-medium">{name}</p>}
+          {description && <p className="text-sm text-pretty text-muted-foreground">{description}</p>}
         </div>
       )}
       <Markdown>{body}</Markdown>
