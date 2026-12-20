@@ -31,7 +31,10 @@ export function ImportDialogFrame({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto"
+      >
         {children}
       </DialogContent>
     </Dialog>
@@ -129,7 +132,7 @@ export function ImportMetaFields({
 export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: () => void }) {
   const [only] = skills;
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <DialogHeader>
         <DialogTitle>
           {skills.length === 1 ? `Imported “${only.name}”` : `Imported ${skills.length} skills`}

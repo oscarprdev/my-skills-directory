@@ -125,7 +125,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
 
   return (
     <form
-      className="grid gap-6"
+      className="grid grid-cols-[minmax(0,1fr)] gap-6"
       // Missing the drop zone by a few pixels must not make the browser open the dropped folder.
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => e.preventDefault()}

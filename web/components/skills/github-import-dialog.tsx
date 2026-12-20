@@ -68,7 +68,7 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
 
   return (
     <form
-      className="grid gap-6"
+      className="grid grid-cols-[minmax(0,1fr)] gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
