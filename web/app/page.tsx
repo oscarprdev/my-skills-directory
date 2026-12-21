@@ -48,7 +48,13 @@ async function Skills() {
   const [result, categoryInstalls] = await Promise.all([
     serverApi.listSkills().then(
       (skills) => ({ skills, error: null }),
-      (err: unknown) => ({ skills: null, error: err instanceof ApiError ? err.message : "Unexpected error." }),
+      (err: unknown) => ({
+        skills: null,
+        error:
+          err instanceof ApiError
+            ? err.message
+            : "The skills API didn't answer. Check that it's running, then try again.",
+      }),
     ),
     // The install-all commands are a bonus: the overview still works without them.
     serverApi.listCategories().catch(() => []),

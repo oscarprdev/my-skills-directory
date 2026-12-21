@@ -56,7 +56,9 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="break-all">Delete “{skill.name}”?</AlertDialogTitle>
-          <AlertDialogDescription>The skill and all its files will be permanently deleted.</AlertDialogDescription>
+          <AlertDialogDescription className="text-pretty">
+            The skill and all its files are deleted for good. Copies already installed in projects stay.
+          </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
           <p role="alert" className="text-sm text-pretty text-destructive">
@@ -69,7 +71,7 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
           </AlertDialogCancel>
           <AlertDialogAction variant="destructive" disabled={pending} onClick={confirm}>
             {pending && <Spinner data-icon="inline-start" />}
-            Delete
+            Delete skill
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

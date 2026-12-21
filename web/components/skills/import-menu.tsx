@@ -17,17 +17,25 @@ import {
 type Source = "github" | "upload";
 
 /** The Import button: a menu that opens the dialog for the chosen source. */
-export function ImportMenu({ categories }: { categories: string[] }) {
+export function ImportMenu({
+  categories,
+  variant = "default",
+  align = "end",
+}: {
+  categories: string[];
+  variant?: "default" | "secondary";
+  align?: "start" | "center" | "end";
+}) {
   const [source, setSource] = useState<Source | null>(null);
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button />}>
+        <DropdownMenuTrigger render={<Button variant={variant} />}>
           <HugeiconsIcon icon={Add01Icon} strokeWidth={2} data-icon="inline-start" />
           Import
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto">
+        <DropdownMenuContent align={align} className="w-auto">
           <DropdownMenuItem onClick={() => setSource("upload")}>
             <HugeiconsIcon icon={FolderUploadIcon} strokeWidth={2} />
             From my computer

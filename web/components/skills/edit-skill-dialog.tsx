@@ -139,7 +139,7 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
         <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
         <Button type="submit" disabled={pending}>
           {pending && <Spinner data-icon="inline-start" />}
-          Save
+          Save changes
         </Button>
       </DialogFooter>
     </form>

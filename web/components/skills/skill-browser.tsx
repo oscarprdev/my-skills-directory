@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo, useRef, useState } from "react";
 
 import { CategoryInstall } from "@/components/skills/category-install";
+import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
 import { StateMessage } from "@/components/state-message";
@@ -59,7 +60,8 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
       <StateMessage
         icon={FolderOpenIcon}
         title="No skills yet"
-        description="Import a skill from your computer or from GitHub and it will show up here."
+        description="Import a skill folder from your computer or from GitHub and it will show up here."
+        action={<ImportMenu categories={[]} variant="secondary" align="center" />}
       />
     );
   }
@@ -81,7 +83,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
               icon={Search01Icon}
               strokeWidth={2}
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               ref={searchRef}
@@ -91,9 +93,9 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
               placeholder="Search skills"
               autoComplete="off"
               spellCheck={false}
-              className="pr-10 pl-9"
+              className="ps-9 pe-10"
             />
-            <Kbd className="absolute top-1/2 right-3 -translate-y-1/2">/</Kbd>
+            <Kbd className="absolute end-3 top-1/2 -translate-y-1/2">/</Kbd>
           </div>
           <SortSelect value={sort} onChange={setSort} />
           <div className="flex items-center gap-1" role="group" aria-label="Layout">
@@ -148,7 +150,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
             </Button>
           )}
           {!grouped && categories.length === 1 && installs.get(categories[0]) && (
-            <div className="ml-auto">
+            <div className="ms-auto">
               <CategoryInstall category={installs.get(categories[0])!} />
             </div>
           )}
@@ -158,8 +160,14 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
       {results.length === 0 ? (
         <StateMessage
           icon={Search01Icon}
-          title="No skills match"
-          description="Try different words, or clear the filters."
+          title={search.trim() ? `No skills match “${search.trim()}”` : "No skills in these categories"}
+          description={
+            search.trim() && categories.length > 0
+              ? "Try different words, or clear the search and categories."
+              : search.trim()
+                ? "Try fewer or different words."
+                : "Pick other categories, or clear them to see every skill."
+          }
           action={
             <Button variant="secondary" onClick={clearAll}>
               Clear filters
