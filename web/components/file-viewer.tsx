@@ -53,9 +53,9 @@ export function FileTree({
             type="button"
             onClick={() => onSelect(node.path)}
             aria-current={selected === node.path ? "true" : undefined}
-            style={{ paddingLeft: `${depth * 14 + 12}px` }}
+            style={{ paddingInlineStart: `${depth * 14 + 12}px` }}
             className={cn(
-              "flex w-full items-center gap-2.5 rounded-xl py-2 pr-3 text-left text-sm transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "flex w-full min-w-0 items-center gap-2.5 rounded-xl py-2 pe-3 text-start text-sm transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
               selected === node.path && "bg-muted",
             )}
           >
@@ -66,7 +66,7 @@ export function FileTree({
               className="size-4 shrink-0 text-muted-foreground"
             />
             <span className="truncate">{node.name}</span>
-            <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+            <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">
               {formatBytes(node.file.size)}
             </span>
           </button>
@@ -74,11 +74,11 @@ export function FileTree({
       ) : (
         <li key={node.path}>
           <div
-            style={{ paddingLeft: `${depth * 14 + 12}px` }}
-            className="flex items-center gap-2.5 py-2 text-sm text-muted-foreground"
+            style={{ paddingInlineStart: `${depth * 14 + 12}px` }}
+            className="flex min-w-0 items-center gap-2.5 py-2 text-sm text-muted-foreground"
           >
             <HugeiconsIcon icon={Folder01Icon} strokeWidth={1.5} aria-hidden className="size-4 shrink-0" />
-            {node.name}
+            <span className="truncate">{node.name}</span>
           </div>
           <ul>{render(node.children, depth + 1)}</ul>
         </li>

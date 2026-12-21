@@ -25,7 +25,7 @@ export function SkillCard({
 
   return (
     <article className="group/item relative flex h-full flex-col gap-3 rounded-2xl bg-muted/60 p-4 transition-colors hover:bg-muted">
-      <div className="flex min-w-0 flex-col gap-0.5 pr-20">
+      <div className="flex min-w-0 flex-col gap-0.5 pe-20">
         <h3 className="truncate text-sm font-medium" title={skill.name}>
           <Link
             href={`/skills/${skill.name}`}
@@ -39,7 +39,7 @@ export function SkillCard({
       <p className="line-clamp-3 text-sm text-pretty text-muted-foreground">
         {skill.description || "No description in SKILL.md."}
       </p>
-      <div className="absolute top-3 right-3 z-10 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-data-[popup-open]:opacity-100 pointer-coarse:opacity-100">
+      <div className="absolute end-3 top-3 z-10 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-data-[popup-open]:opacity-100 pointer-coarse:opacity-100">
         <CopyButton
           value={skill.install.project}
           label={`Copy install command for ${skill.name}`}
