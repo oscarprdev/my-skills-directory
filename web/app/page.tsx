@@ -3,8 +3,7 @@ import { Suspense } from "react";
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
-import { SkillCardSkeleton } from "@/components/skills/skill-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
 import { serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
@@ -26,7 +25,7 @@ export default function Home() {
           </Suspense>
         </div>
       </div>
-      <Suspense fallback={<BrowserSkeleton />}>
+      <Suspense fallback={<SkillBrowserSkeleton />}>
         <Skills />
       </Suspense>
     </main>
@@ -61,20 +60,4 @@ async function Skills() {
   ]);
   if (result.error !== null) return <ApiUnavailable message={result.error} />;
   return <SkillBrowser skills={result.skills} categoryInstalls={categoryInstalls} />;
-}
-
-function BrowserSkeleton() {
-  return (
-    <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading skills">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-9 rounded-4xl" />
-        <Skeleton className="h-8 w-2/3 rounded-4xl" />
-      </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2">
-        {Array.from({ length: 6 }, (_, i) => (
-          <SkillCardSkeleton key={i} />
-        ))}
-      </div>
-    </div>
-  );
 }

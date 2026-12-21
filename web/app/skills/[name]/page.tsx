@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { SkeletonLine } from "@/components/skeleton-line";
 import { SkillActions } from "@/components/skills/skill-actions";
 import { SkillDetailView } from "@/components/skills/skill-detail";
+import { SkillDetailSkeleton } from "@/components/skills/skill-detail-skeleton";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -91,20 +93,35 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   );
 }
 
+/** Mirrors `SkillLoader`: the same header boxes (36px title, 20px lines, 32px actions), then the body. */
 function DetailSkeleton() {
   return (
     <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading skill">
-      <div className="flex flex-col gap-6">
-        <Skeleton className="h-5 w-40" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-4 w-36" />
+      <header className="flex flex-col gap-6">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href="/" />}>Skills</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="min-w-0">
+              <SkeletonLine className="w-32" />
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <SkeletonLine line="h-9" className="h-6 w-64" />
+            <SkeletonLine className="w-48" />
+          </div>
+          <Skeleton className="size-8 shrink-0 rounded-4xl" />
         </div>
-      </div>
-      <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
-        <Skeleton className="h-64" />
-        <Skeleton className="h-96" />
-      </div>
+        <div className="flex max-w-3xl flex-col">
+          <SkeletonLine />
+          <SkeletonLine className="w-3/5" />
+        </div>
+      </header>
+      <SkillDetailSkeleton />
     </div>
   );
 }

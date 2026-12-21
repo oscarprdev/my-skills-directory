@@ -5,6 +5,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
 
 import { Markdown, splitFrontmatter } from "@/components/markdown";
+import { SkeletonLine } from "@/components/skeleton-line";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { SkillFile } from "@/lib/api";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -86,6 +88,68 @@ export function FileTree({
     );
 
   return <ul className="flex flex-col gap-0.5">{render(buildTree(files), 0)}</ul>;
+}
+
+/**
+ * The tree while the files load. SKILL.md is always first and selected, so it's real; the rows
+ * share the tree's 36px height (8px padding either side of a 20px line).
+ */
+export function FileTreeSkeleton() {
+  return (
+    <ul className="flex flex-col gap-0.5" aria-hidden>
+      <li>
+        <div className="flex items-center gap-2.5 rounded-xl bg-muted py-2 ps-3 pe-3 text-sm">
+          <HugeiconsIcon icon={File01Icon} strokeWidth={1.5} className="size-4 shrink-0 text-muted-foreground" />
+          <span className="truncate">SKILL.md</span>
+          <Skeleton className="ms-auto h-2.5 w-8 shrink-0 bg-background/60" />
+        </div>
+      </li>
+      {["w-24", "w-32", "w-20"].map((width) => (
+        <li key={width}>
+          <div className="flex items-center gap-2.5 py-2 ps-3 pe-3">
+            <Skeleton className="size-4 shrink-0 rounded-md" />
+            <SkeletonLine className={width} />
+            <Skeleton className="ms-auto h-2.5 w-8 shrink-0" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A file while it loads, shaped like what `FileContent` will show for `path`: a code block, or
+ * Markdown (with the frontmatter block for SKILL.md). Lines match the 24px of the prose.
+ */
+export function FileContentSkeleton({ path }: { path: string }) {
+  if (!path.endsWith(".md")) return <Skeleton className="h-64 rounded-2xl" aria-hidden />;
+  return (
+    <div aria-hidden>
+      {path === "SKILL.md" && (
+        <div className="mb-8 flex flex-col gap-1.5 rounded-2xl bg-muted/60 p-5">
+          <p className="text-xs text-muted-foreground">Frontmatter</p>
+          <SkeletonLine className="w-48" />
+          <div className="flex flex-col">
+            <SkeletonLine />
+            <SkeletonLine className="w-3/5" />
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        <SkeletonLine line="h-8" className="h-5 w-2/5" />
+        <div className="flex flex-col">
+          <SkeletonLine line="h-6" />
+          <SkeletonLine line="h-6" />
+          <SkeletonLine line="h-6" className="w-3/5" />
+        </div>
+        <SkeletonLine line="h-7 mt-5" className="h-4 w-1/4" />
+        <div className="flex flex-col">
+          <SkeletonLine line="h-6" />
+          <SkeletonLine line="h-6" className="w-4/5" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Shows one file: Markdown is rendered (with the SKILL.md header as a title block), anything else as code. */

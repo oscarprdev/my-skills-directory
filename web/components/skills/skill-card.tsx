@@ -1,11 +1,17 @@
 import Link from "next/link";
 
 import { CopyButton } from "@/components/copy-button";
+import { SkeletonLine } from "@/components/skeleton-line";
 import { SkillActions } from "@/components/skills/skill-actions";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
 import { formatDate, UNCATEGORIZED } from "@/lib/skills-query";
+import { cn } from "@/lib/utils";
+
+/** The card's box, shared with its skeleton. */
+const CARD = "flex flex-col gap-3 rounded-2xl bg-muted/60 p-4";
+/** Title and caption; the end padding leaves room for the hover buttons. */
+const CARD_HEADER = "flex min-w-0 flex-col gap-0.5 pe-20";
 
 /** A skill tile: name, a short caption, its description and hover-revealed buttons to copy its install command and edit or delete it. */
 export function SkillCard({
@@ -24,8 +30,8 @@ export function SkillCard({
   ].filter(Boolean);
 
   return (
-    <article className="group/item relative flex h-full flex-col gap-3 rounded-2xl bg-muted/60 p-4 transition-colors hover:bg-muted">
-      <div className="flex min-w-0 flex-col gap-0.5 pe-20">
+    <article className={cn(CARD, "group/item relative h-full transition-colors hover:bg-muted")}>
+      <div className={CARD_HEADER}>
         <h3 className="truncate text-sm font-medium" title={skill.name}>
           <Link
             href={`/skills/${skill.name}`}
@@ -51,12 +57,19 @@ export function SkillCard({
   );
 }
 
+/** A card with a three-line description, the height most cards in a row have. */
 export function SkillCardSkeleton() {
   return (
-    <div className="flex h-36 flex-col gap-3 rounded-2xl bg-muted/60 p-4">
-      <Skeleton className="h-4 w-2/5" />
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-4/5" />
+    <div className={CARD}>
+      <div className={CARD_HEADER}>
+        <SkeletonLine className="w-2/5" />
+        <SkeletonLine line="h-4" className="h-2.5 w-3/5" />
+      </div>
+      <div className="flex flex-col">
+        <SkeletonLine />
+        <SkeletonLine />
+        <SkeletonLine className="w-4/5" />
+      </div>
     </div>
   );
 }

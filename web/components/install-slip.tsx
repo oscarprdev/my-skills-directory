@@ -1,4 +1,5 @@
 import { CopyButton } from "@/components/copy-button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,6 +38,16 @@ export function InstallSlip({
         </code>
         <CopyButton value={command} label="Copy install command" />
       </div>
+    </div>
+  );
+}
+
+/** The wrapped slip while its command loads, as tall as a three-line command: 12 + 16 + 3 × 16 = 76px. */
+export function InstallSlipSkeleton({ label }: { label: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <p className="px-1 text-xs text-muted-foreground">{label}</p>
+      <Skeleton className="h-19 rounded-3xl" />
     </div>
   );
 }

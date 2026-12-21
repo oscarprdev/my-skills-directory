@@ -4,10 +4,10 @@ import { Download01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useState } from "react";
 
-import { FileContent, FileTree, useFileContents } from "@/components/file-viewer";
+import { FileContent, FileContentSkeleton, FileTree, useFileContents } from "@/components/file-viewer";
 import { InstallSlip } from "@/components/install-slip";
+import { DETAIL_GRID } from "@/components/skills/layout";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { browserApi, type SkillDetail } from "@/lib/api";
 
 /**
@@ -20,7 +20,7 @@ export function SkillDetailView({ skill }: { skill: SkillDetail }) {
   const file = useFileContents(load, selected === "SKILL.md" ? "" : selected);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
+    <div className={DETAIL_GRID}>
       <aside className="flex min-w-0 flex-col gap-10">
         <section aria-labelledby="install-heading" className="flex flex-col gap-4">
           <h2 id="install-heading" className="text-sm font-medium">
@@ -60,10 +60,8 @@ export function SkillDetailView({ skill }: { skill: SkillDetail }) {
             Couldn't open {selected}. {file.error}
           </p>
         ) : file.loading ? (
-          <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading file">
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-5/6" />
+          <div aria-busy="true" aria-label="Loading file">
+            <FileContentSkeleton path={selected} />
           </div>
         ) : (
           <FileContent path={selected} content={file.content ?? ""} />

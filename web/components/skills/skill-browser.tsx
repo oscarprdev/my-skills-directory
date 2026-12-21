@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { CategoryInstall } from "@/components/skills/category-install";
 import { ImportMenu } from "@/components/skills/import-menu";
+import { SKILL_GRID } from "@/components/skills/layout";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
 import { StateMessage } from "@/components/state-message";
@@ -22,8 +23,6 @@ import {
   UNCATEGORIZED,
   type SortKey,
 } from "@/lib/skills-query";
-
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2";
 
 /** `categoryInstalls` holds the install-all commands the API offers for each category. */
 export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; categoryInstalls: Category[] }) {
@@ -190,7 +189,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
                 {installs.get(group.category) && <CategoryInstall category={installs.get(group.category)!} />}
               </div>
             )}
-            <ul className={GRID}>
+            <ul className={SKILL_GRID}>
               {group.skills.map((skill) => (
                 <li key={skill.name}>
                   <SkillCard skill={skill} categories={categoryNames} showCategory={!grouped} />
