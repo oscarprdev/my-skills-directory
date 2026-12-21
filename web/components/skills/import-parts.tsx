@@ -33,7 +33,7 @@ export function ImportDialogFrame({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto"
+        className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain"
       >
         {children}
       </DialogContent>
@@ -146,7 +146,7 @@ export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: 
       {skills.length === 1 ? (
         <InstallSlip command={only.install.project} />
       ) : (
-        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {skills.map((skill) => (
             <li
               key={skill.name}

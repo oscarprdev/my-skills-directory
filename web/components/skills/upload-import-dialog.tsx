@@ -195,7 +195,7 @@ function UploadForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
       </div>
 
       {items.length > 0 && (
-        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+        <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {items.map((item) => {
             const status = statuses[item.id];
             const message =
