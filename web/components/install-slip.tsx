@@ -1,16 +1,38 @@
 import { CopyButton } from "@/components/copy-button";
 import { cn } from "@/lib/utils";
 
-/** A copy-paste install command. */
-export function InstallSlip({ command, label, className }: { command: string; label?: string; className?: string }) {
+/**
+ * A copy-paste install command. Long commands truncate to one line by default; pass `wrap`
+ * where there is room to show the whole command.
+ */
+export function InstallSlip({
+  command,
+  label,
+  wrap = false,
+  className,
+}: {
+  command: string;
+  label?: string;
+  wrap?: boolean;
+  className?: string;
+}) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       {label && <p className="px-1 text-xs text-muted-foreground">{label}</p>}
-      <div className="flex items-center gap-1 rounded-2xl bg-muted py-1.5 pr-1.5 pl-4">
-        <span className="font-mono text-xs text-muted-foreground select-none" aria-hidden>
+      <div className={cn("flex gap-1 rounded-3xl bg-muted py-1.5 ps-4 pe-1.5", wrap ? "items-start" : "items-center")}>
+        <span
+          className={cn("font-mono text-xs text-muted-foreground select-none", wrap && "py-2 leading-4")}
+          aria-hidden
+        >
           $
         </span>
-        <code className="min-w-0 flex-1 truncate font-mono text-xs" title={command}>
+        <code
+          className={cn(
+            "min-w-0 flex-1 font-mono text-xs",
+            wrap ? "py-2 leading-4 break-all whitespace-pre-wrap" : "truncate",
+          )}
+          title={wrap ? undefined : command}
+        >
           {command}
         </code>
         <CopyButton value={command} label="Copy install command" />

@@ -42,8 +42,11 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
     if (result.error instanceof ApiError && (result.error.status === 404 || result.error.status === 400)) notFound();
     return (
       <ApiUnavailable
+        title="Can't load this skill"
         message={
-          result.error instanceof ApiError ? result.error.message : "Something went wrong. Try again in a moment."
+          result.error instanceof ApiError
+            ? result.error.message
+            : "The skills API didn't answer. Check that it's running, then try again."
         }
       />
     );
@@ -67,16 +70,14 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
               <BreadcrumbLink render={<Link href="/" />}>Skills</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem>
+            <BreadcrumbItem className="min-w-0">
               <BreadcrumbPage className="truncate">{result.skill.name}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="truncate text-3xl font-semibold text-balance" title={result.skill.name}>
-              {result.skill.name}
-            </h1>
+            <h1 className="text-3xl font-semibold text-balance break-words">{result.skill.name}</h1>
             <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
           </div>
           <SkillActions skill={result.skill} categories={categories} />
@@ -100,10 +101,9 @@ function DetailSkeleton() {
           <Skeleton className="h-4 w-36" />
         </div>
       </div>
-      <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
-        <Skeleton className="h-40" />
-        <Skeleton className="h-96" />
+      <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
         <Skeleton className="h-64" />
+        <Skeleton className="h-96" />
       </div>
     </div>
   );

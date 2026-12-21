@@ -35,8 +35,8 @@ export function CategoryInstall({ category }: { category: Category }) {
           </PopoverDescription>
         </PopoverHeader>
         <div className="flex flex-col gap-3">
-          <InstallSlip label="This project · .claude/skills" command={category.install.project} />
-          <InstallSlip label="All projects · ~/.claude/skills" command={category.install.global} />
+          <InstallSlip label="This project · .claude/skills" command={category.install.project} wrap />
+          <InstallSlip label="All projects · ~/.claude/skills" command={category.install.global} wrap />
         </div>
       </PopoverContent>
     </Popover>
