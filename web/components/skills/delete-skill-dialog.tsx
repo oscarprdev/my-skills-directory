@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
@@ -28,6 +28,18 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
   const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const deletedRef = useRef<string | null>(null);
+
+  // The card (or the skill's page) only goes away once the refreshed list is on screen,
+  // and this dialog goes with it: that's the moment to say the skill is gone.
+  useEffect(
+    () => () => {
+      if (deletedRef.current === null) return;
+      toast.success(`Deleted “${deletedRef.current}”`);
+      deletedRef.current = null;
+    },
+    [],
+  );
 
   function handleOpenChange(next: boolean) {
     if (pending) return; // Closing mid-delete would hide the outcome.
@@ -40,11 +52,14 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
     startTransition(async () => {
       try {
         await browserApi.deleteSkill(skill.name);
-        toast.success(`Deleted “${skill.name}”`);
-        onOpenChange(false);
-        // The page of a deleted skill has nothing left to show.
-        if (pathname.startsWith("/skills/")) router.push("/");
-        else router.refresh();
+        deletedRef.current = skill.name;
+        // Updates after an await need their own transition to stay pending until the refresh is done.
+        startTransition(() => {
+          onOpenChange(false);
+          // The page of a deleted skill has nothing left to show.
+          if (pathname.startsWith("/skills/")) router.push("/");
+          else router.refresh();
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Couldn't delete the skill. Try again.");
       }
