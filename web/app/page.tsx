@@ -2,12 +2,12 @@ import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SessionUnavailable } from "@/components/session-unavailable";
-import { ImportMenu } from "@/components/skills/import-menu";
+import { PendingImportMenu } from "@/components/skills/pending-import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
 import { listSkills, serverApi } from "@/lib/api-server";
-import { requireSession } from "@/lib/auth/session";
+import { getSession, requireSession } from "@/lib/auth/session";
 
 export default function Home() {
   return (
@@ -20,9 +20,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Suspense fallback={<ImportMenu skills={[]} />}>
-            <ImportAction />
-          </Suspense>
+          <PendingImportMenu skills={importSuggestions()} />
         </div>
       </div>
       <Suspense fallback={<SkillBrowserSkeleton />}>
@@ -32,11 +30,14 @@ export default function Home() {
   );
 }
 
-/** The import button, with the existing skills offered as suggestions and to spot replacements. */
-async function ImportAction() {
-  if (!(await requireSession())) return null;
+/**
+ * The existing skills, for the import dialogs to suggest names and spot replacements. Not awaited by
+ * the page, and empty without a verified session: `Skills` is what redirects.
+ */
+async function importSuggestions() {
+  if ((await getSession()).status !== "valid") return [];
   const skills = await listSkills().catch(() => []);
-  return <ImportMenu skills={skills.map(({ name, category }) => ({ name, category }))} />;
+  return skills.map(({ name, category }) => ({ name, category }));
 }
 
 async function Skills() {
