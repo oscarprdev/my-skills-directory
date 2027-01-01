@@ -62,7 +62,7 @@
   --accent-foreground: #18191b;
   /* Darker than the dark theme's #ff6363 and friends, so small text passes AA on light surfaces. */
   --brand: #c22f35;
-  --destructive: #b8242b;
+  --destructive: #a51c23;
   --info: #0a6699;
   --success: #0d6e43;
   --warning: #825300;
@@ -111,40 +111,43 @@
     inset 0 1px 0 0 rgb(255 255 255 / 7%), 0 0 0 1px rgb(255 255 255 / 8%), 0 4px 40px 8px rgb(0 0 0 / 40%);
 }
 
-/*
- * A card, row or panel. The hairline is an inset shadow, so it adds nothing to the box and
- * skeletons keep their size. Set `--surface-line` to brighten it on hover.
- */
-@utility surface {
-  background-color: var(--card);
-  background-image: var(--sheen);
-  box-shadow:
-    inset 0 0 0 1px var(--surface-line, var(--border)),
-    inset 0 1px 0 0 var(--highlight);
-}
+/* Shared looks. They sit in the components layer so that any utility on an element overrides them. */
+@layer components {
+  /*
+   * A card, row or panel. The hairline is an inset shadow, so it adds nothing to the box and
+   * skeletons keep their size. Set `--surface-line` to brighten it on hover.
+   */
+  .surface {
+    background-color: var(--card);
+    background-image: var(--sheen);
+    box-shadow:
+      inset 0 0 0 1px var(--surface-line, var(--border)),
+      inset 0 1px 0 0 var(--highlight);
+  }
 
-/* A form control: faint fill, hairline border, lit top edge. */
-@utility control {
-  background-color: var(--field);
-  border: 1px solid var(--input);
-  box-shadow: inset 0 1px 0 0 var(--highlight);
-}
+  /* A form control: faint fill, hairline border, lit top edge. */
+  .control {
+    background-color: var(--field);
+    border: 1px solid var(--input);
+    box-shadow: inset 0 1px 0 0 var(--highlight);
+  }
 
-/* A button that sits proud of the page. */
-@utility raised {
-  background-image: var(--sheen);
-  box-shadow:
-    inset 0 1px 0 0 var(--raised-highlight),
-    0 1px 2px 0 var(--raised-shadow);
-}
+  /* A button that sits proud of the page. */
+  .raised {
+    background-image: var(--sheen);
+    box-shadow:
+      inset 0 1px 0 0 var(--raised-highlight),
+      0 1px 2px 0 var(--raised-shadow);
+  }
 
-/* Dialogs, menus, popovers and tooltips. `--tw-ease` times the enter and exit animations. */
-@utility overlay-panel {
-  background-color: var(--popover);
-  background-image: var(--sheen);
-  color: var(--popover-foreground);
-  box-shadow: var(--overlay-shadow);
-  --tw-ease: var(--ease-out);
+  /* Dialogs, menus, popovers and tooltips. `--tw-ease` times the enter and exit animations. */
+  .overlay-panel {
+    background-color: var(--popover);
+    background-image: var(--sheen);
+    color: var(--popover-foreground);
+    box-shadow: var(--overlay-shadow);
+    --tw-ease: var(--ease-out);
+  }
 }
 
 @layer base {
