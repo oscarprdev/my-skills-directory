@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, null);
-  const error = state && "error" in state ? state.error : undefined;
+  const failed = state && "error" in state ? state : undefined;
+  const error = failed?.error;
 
   if (state && "sent" in state) {
     return (
@@ -26,8 +27,16 @@ export function SignUpForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      <AuthField id="name" label="Name" autoComplete="name" autoFocus />
-      <AuthField id="email" label="Email" type="email" autoComplete="email" invalid={Boolean(error)} />
+      {/* React resets the form after each attempt; what was typed comes back from the action. */}
+      <AuthField id="name" label="Name" autoComplete="name" autoFocus defaultValue={failed?.name ?? ""} />
+      <AuthField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        defaultValue={failed?.email ?? ""}
+        invalid={Boolean(error)}
+      />
       <AuthField
         id="password"
         label="Password"
