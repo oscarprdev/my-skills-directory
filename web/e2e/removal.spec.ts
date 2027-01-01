@@ -7,6 +7,9 @@ test.beforeEach(({ request }) => resetApi(request));
 
 const profile = `/users/${E2E_USER.id}`;
 
+/** The page's own title: a SKILL.md can have a level 1 heading with the same text. */
+const title = (page: Page, name: string) => page.locator("main header").getByRole("heading", { name, level: 1 });
+
 /** The header link is the way to your own copies, private skill or not. */
 async function openOwnPublished(page: Page) {
   await page.goto("/");
@@ -25,7 +28,7 @@ test("an unpublished skill is gone everywhere, also after Back", async ({ browse
   const guestContext = await browser.newContext({ baseURL });
   const guest = await guestContext.newPage();
   await guest.goto(`${profile}/skills/code-review`);
-  await expect(guest.getByRole("heading", { name: "code-review", level: 1 })).toBeVisible();
+  await expect(title(guest, "code-review")).toBeVisible();
   await guest.getByRole("banner").getByRole("link", { name: "Users", exact: true }).click();
   await expect(card(guest, "E2E Tester")).toContainText("2 published skills");
 
@@ -55,7 +58,7 @@ test("an unpublished skill is gone everywhere, also after Back", async ({ browse
 
 test("Back to a page the app no longer keeps asks for it again", async ({ page, request }) => {
   await page.goto(`${profile}/skills/code-review`);
-  await expect(page.getByRole("heading", { name: "code-review", level: 1 })).toBeVisible();
+  await expect(title(page, "code-review")).toBeVisible();
 
   // Three other sections, so the app drops the skill's page and only its cached data is left.
   const banner = page.getByRole("banner");
