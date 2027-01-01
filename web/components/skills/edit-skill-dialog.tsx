@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useId, useMemo, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { SuggestInput } from "@/components/skills/suggest-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -47,6 +48,7 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
   const [nameError, setNameError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const categoryOptions = useMemo(() => categories.map((value) => ({ value })), [categories]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,22 +118,17 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
           <FieldLabel htmlFor={`${id}-category`} className="sr-only">
             Category
           </FieldLabel>
-          <Input
+          <SuggestInput
             id={`${id}-category`}
             value={category}
             placeholder="Category"
-            autoComplete="off"
-            list={`${id}-categories`}
-            onChange={(event) => {
-              setCategory(event.target.value);
+            options={categoryOptions}
+            openOnFocus
+            onValueChange={(value) => {
+              setCategory(value);
               setFormError(null);
             }}
           />
-          <datalist id={`${id}-categories`}>
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
         </Field>
         <FieldError>{formError}</FieldError>
       </div>

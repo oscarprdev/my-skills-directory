@@ -90,7 +90,9 @@
       "rules": {
         "eslint/eqeqeq": "off",
         "react/no-array-index-key": "off",
-        "jsx-a11y/label-has-associated-control": "off"
+        "jsx-a11y/label-has-associated-control": "off",
+        // The input group addon only forwards a click to its input, which keyboard users reach on their own.
+        "jsx-a11y/click-events-have-key-events": "off"
       }
     },
     {
