@@ -21,7 +21,7 @@ export function LoginForm({ forgotPasswordUrl, demo }: { forgotPasswordUrl: stri
       <input type="hidden" name="next" value={next} />
       {demo && <DemoToast next={next} />}
       {verified && (
-        <p role="status" className="rounded-2xl bg-muted px-4 py-3 text-sm text-pretty">
+        <p role="status" className="surface rounded-2xl px-4 py-3 text-sm text-pretty">
           Your email is verified. Sign in to continue.
         </p>
       )}

@@ -206,8 +206,8 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
         />
         <div
           className={cn(
-            "flex flex-col items-center gap-3 rounded-2xl px-4 py-8 text-center transition-colors",
-            dragging ? "bg-muted" : "bg-muted/60",
+            "flex flex-col items-center gap-3 rounded-2xl border border-dashed px-4 py-8 text-center transition-colors",
+            dragging ? "border-brand bg-accent" : "border-input bg-muted/60",
           )}
         >
           {scanning ? (
@@ -256,7 +256,7 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
               const status = statuses[item.id];
               const message = problem ?? (status?.state === "error" ? status.message : null);
               return (
-                <li key={item.id} className="flex items-start gap-3 rounded-2xl bg-muted/60 py-2.5 pr-2.5 pl-4">
+                <li key={item.id} className="surface flex items-start gap-3 rounded-2xl py-2.5 pr-2.5 pl-4">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <p className="truncate text-sm font-medium" title={item.folder}>
                       {item.folder}
@@ -265,7 +265,7 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
                       {pluralize(item.files.length, "file")} · {formatBytes(item.bytes)}
                     </p>
                     {!problem && replacing && (
-                      <p className="text-xs text-pretty text-foreground">Replaces the existing “{target}”</p>
+                      <p className="text-xs text-pretty text-warning">Replaces the existing “{target}”</p>
                     )}
                     {!problem && !replacing && target !== item.folder && (
                       <p className="text-xs text-pretty text-muted-foreground">Imported as “{target}”</p>
@@ -279,7 +279,12 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
                   <div className="flex size-6 shrink-0 items-center justify-center">
                     {status?.state === "uploading" && <Spinner className="size-4 text-muted-foreground" />}
                     {status?.state === "done" && (
-                      <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} aria-label="Imported" className="size-4" />
+                      <HugeiconsIcon
+                        icon={Tick02Icon}
+                        strokeWidth={2}
+                        aria-label="Imported"
+                        className="size-4 text-success"
+                      />
                     )}
                     {status?.state !== "uploading" && status?.state !== "done" && (
                       <Button

@@ -53,7 +53,7 @@ export function SuggestInput({ value, onValueChange, options, openOnFocus = fals
             <Autocomplete.Item
               key={option.value}
               value={option}
-              className="flex w-full cursor-default items-center gap-3 rounded-xl px-3 py-2 text-sm outline-hidden select-none data-highlighted:bg-muted"
+              className="flex w-full cursor-default items-center gap-3 rounded-sm px-3 py-2 text-sm outline-hidden select-none data-highlighted:bg-accent"
             >
               <span className="min-w-0 flex-1 truncate">{option.value}</span>
               {option.hint && <span className="shrink-0 text-xs text-muted-foreground">{option.hint}</span>}

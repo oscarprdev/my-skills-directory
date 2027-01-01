@@ -128,6 +128,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
                 variant={active ? "secondary" : "ghost"}
                 size="sm"
                 aria-pressed={active}
+                className="aria-pressed:border-brand/50"
                 onClick={() => toggleCategory(cat.name)}
               >
                 {cat.name}

@@ -120,7 +120,7 @@ export function ImportMetaFields({
           <FieldError>{nameProblem}</FieldError>
           <div id={`${id}-name-note`} aria-live="polite" className="empty:hidden">
             {!nameProblem && existing && (
-              <p className="text-xs text-pretty text-muted-foreground">{takenNotice(existing, replaces)}</p>
+              <p className="text-xs text-pretty text-warning">{takenNotice(existing, replaces)}</p>
             )}
           </div>
         </Field>
@@ -144,7 +144,7 @@ export function ImportMetaFields({
             type="checkbox"
             checked={overwrite}
             onChange={(e) => onOverwriteChange(e.target.checked)}
-            className="size-4 accent-primary"
+            className="size-4 accent-brand"
           />
           Replace the existing skill
         </label>
@@ -192,13 +192,10 @@ export function ImportDone({
       ) : (
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {skills.map((skill) => (
-            <li
-              key={skill.name}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-2.5"
-            >
+            <li key={skill.name} className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
               <Link
                 href={`/skills/${skill.name}`}
-                className="truncate rounded-lg text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="truncate rounded-lg text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {skill.name}
               </Link>

@@ -14,7 +14,7 @@ export function SignUpForm() {
   if (state && "sent" in state) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-pretty">
+        <p className="surface rounded-2xl px-4 py-3 text-sm text-pretty">
           Check your email. Click the link we sent you to verify your address, then sign in.
         </p>
         <Button variant="secondary" size="lg" render={<Link href="/login" />}>
@@ -43,7 +43,7 @@ export function SignUpForm() {
         Already have one?{" "}
         <Link
           href="/login"
-          className="rounded-lg text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-lg text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Sign in
         </Link>

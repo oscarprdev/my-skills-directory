@@ -9,7 +9,7 @@ import { formatDate, UNCATEGORIZED } from "@/lib/skills-query";
 import { cn } from "@/lib/utils";
 
 /** The card's box, shared with its skeleton. */
-const CARD = "flex flex-col gap-3 rounded-2xl bg-muted/60 p-4";
+const CARD = "surface flex flex-col gap-3 rounded-2xl p-4";
 /** Title and caption; the end padding leaves room for the hover buttons. */
 const CARD_HEADER = "flex min-w-0 flex-col gap-0.5 pe-20";
 
@@ -30,12 +30,17 @@ export function SkillCard({
   ].filter(Boolean);
 
   return (
-    <article className={cn(CARD, "group/item relative h-full transition-colors hover:bg-muted")}>
+    <article
+      className={cn(
+        CARD,
+        "group/item relative h-full transition-[background-color,box-shadow] hover:bg-muted hover:[--surface-line:var(--input)]",
+      )}
+    >
       <div className={CARD_HEADER}>
         <h3 className="truncate text-sm font-medium" title={skill.name}>
           <Link
             href={`/skills/${skill.name}`}
-            className="rounded-2xl outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+            className="rounded-2xl outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             {skill.name}
           </Link>
