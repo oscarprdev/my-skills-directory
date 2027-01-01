@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { E2E_API_URL, E2E_USER } from "./env";
+import { E2E_API_URL, E2E_TOKEN, E2E_USER } from "./env";
 import { card, resetApi, signIn, source } from "./helpers";
 
 test.beforeEach(({ request }) => resetApi(request));
@@ -51,6 +51,27 @@ test("an unpublished skill is gone everywhere, also after Back", async ({ browse
   await expect(card(guest, "code-review")).toHaveCount(0);
 
   await guestContext.close();
+});
+
+test("Back to a page the app no longer keeps asks for it again", async ({ page, request }) => {
+  await page.goto(`${profile}/skills/code-review`);
+  await expect(page.getByRole("heading", { name: "code-review", level: 1 })).toBeVisible();
+
+  // Three other sections, so the app drops the skill's page and only its cached data is left.
+  const banner = page.getByRole("banner");
+  await banner.getByRole("link", { name: "Skills", exact: true }).click();
+  await expect(card(page, "code-review")).toBeVisible();
+  await banner.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+
+  await request.delete(`${E2E_API_URL}/api/skills/code-review/publish`, {
+    headers: { authorization: `Bearer ${E2E_TOKEN}` },
+  });
+  // In one jump: stopping on the overview would refresh it and empty the cache.
+  await page.evaluate(() => history.go(-3));
+
+  await expect(page.getByText("This skill isn't published")).toBeVisible();
 });
 
 test("a failed unpublish shows the error and keeps the skill", async ({ context, page, request, baseURL }) => {

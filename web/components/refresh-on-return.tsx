@@ -7,6 +7,13 @@ import { useCallback, useLayoutEffect, useRef, useTransition, type ReactNode } f
 const ONE_RETURN_MS = 1000;
 
 let refreshStartedAt = 0;
+/** When the person last went Back or Forward without leaving the app. */
+let traversedAt = 0;
+
+// In the capture phase, so it is noted before the router renders the page it restores.
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => (traversedAt = Date.now()), true);
+}
 
 /** Whether something else on the page asked for its data a moment ago. */
 export function refreshJustStarted(now: number): boolean {
@@ -25,8 +32,9 @@ export function useRouteRefresh(): [pending: boolean, refresh: () => void] {
 }
 
 /**
- * Calls `onReturn` when someone comes back to this page: a route Next kept hidden is shown again, the
- * browser restores it from its back/forward cache, or the tab becomes visible. Keep `onReturn` stable.
+ * Calls `onReturn` when someone comes back to this page: a route Next kept hidden is shown again, Back
+ * or Forward rebuilds one it dropped from data it cached, the browser restores the document from its
+ * back/forward cache, or the tab becomes visible. Keep `onReturn` stable.
  */
 export function useOnReturn(onReturn: () => void) {
   const wasHidden = useRef(false);
@@ -47,8 +55,9 @@ export function useOnReturn(onReturn: () => void) {
       if (document.visibilityState === "visible") back();
     }
 
-    // Effects run again when a hidden route is shown. The first mount has nothing to refresh.
-    if (wasHidden.current) {
+    // Effects run again when a hidden route is shown. A route Next no longer kept mounts anew, but Back
+    // and Forward give it cached data however old. Any other first mount has nothing to refresh.
+    if (wasHidden.current || Date.now() - traversedAt < ONE_RETURN_MS) {
       wasHidden.current = false;
       lastRef.current = 0;
       back();
