@@ -1,6 +1,6 @@
 # My Skills Directory
 
-A directory for Claude agent skills: browse them in a grid grouped by category, filter and search them, import skills from your computer or GitHub, and install any skill into a project with one command.
+A directory for Claude agent skills: browse them in a grid grouped by category, filter and search them, import your own from your computer or GitHub, publish them for others, and install a skill into a project with one command. No account is needed to look around.
 
 This repo is the Next.js UI. The Go API that stores and serves the skills lives in [my-skills-directory-backend](https://github.com/oscarprdev/my-skills-directory-backend). Signing in goes through [Auth Manager](https://github.com/oscarprdev/auth-manager), the Better Auth server shared by all my apps, so one account works everywhere.
 
@@ -16,23 +16,31 @@ make dev                    # UI on http://localhost:3000
 
 ## Features
 
-**Overview.** Skills appear as tiles grouped under their category. Search matches name, description and category. Filter by category (any of), sort by name, last update or file count, and switch between grouped and flat layouts. Press `/` to focus search. Every category group has an **Install all** button with the commands that install all of its skills at once.
+**Without an account.** A guest sees everything other users published and the user directory, and can import skill folders from their computer. Those local skills are stored in the browser (IndexedDB), are never uploaded on their own, and are visible to anyone who uses the same browser profile. Clearing site data removes them, and some browsers remove them after a period without visits.
 
-**Skill detail.** Browse every file of a skill, read SKILL.md rendered, edit its name and category or delete it from the three-dots menu, copy install commands or download the tarball.
+**Overview.** Skills appear as tiles grouped under their category. The **Source** filter shows all of them, the ones on this device, the ones in your account, or the ones from other users. Search matches name, description, category and author. Filter by category (any of), sort by name, last update or file count, and switch between grouped and flat layouts. Press `/` to focus search. A category group with skills from your account has a button with the commands that install all of yours at once.
 
-**Import.** The Import button on the overview is a menu: *From my computer* or *From GitHub*. From your computer, drop one or more skill folders on the dialog, or a folder that holds several: every folder with a SKILL.md at its top becomes its own skill, uploaded in parallel with the same category. Dropping never triggers the browser's "upload files?" confirmation, browsing for a folder does (that prompt is the browser's and cannot be disabled). Limits per skill: 200 files, 2 MB per file, 20 MB.
+**Skill detail.** Browse every file of a skill and read SKILL.md rendered. On your own skills, edit the name and category, publish or delete from the three-dots menu, copy install commands or download the tarball. Images in Markdown are never loaded, and only `http`, `https` and `mailto` links are clickable.
 
-**Import from GitHub.** Paste the link to a skill's `SKILL.md` or its folder, for example `https://github.com/oscarprdev/my-prompts/blob/main/src/skills/review/SKILL.md`. The whole folder (references, scripts, assets) is downloaded into your directory. Name defaults to the skill's own name, and you can set the category on the way in.
+**Publishing.** Publishing takes a snapshot of one of your skills that anyone can read and install. The API checks it first: a blocked skill shows why, and risky commands are flagged for you and for everyone who views it. Later edits stay private until you publish the changes. Only you can remove what you published: unpublish it, or delete the skill. It disappears from this app at once, but copies people already installed stay with them. **Your published skills** in the header lists your public copies, including one whose private skill no longer exists.
 
-**Install.** Every skill has a command you can run in any project (and every category has one that installs all its skills, see *Install all*):
+**Users.** The Users page lists everyone who has published something, with a search by name. A skill from another user carries a chip with their name that opens their skills. Names are not unique.
+
+**Import.** The Import button on the overview is a menu. *From my computer* takes one or more skill folders, or a folder that holds several: every folder with a SKILL.md at its top becomes its own skill, uploaded in parallel with the same category. Dropping never triggers the browser's "upload files?" confirmation, browsing for a folder does (that prompt is the browser's and cannot be disabled). Signed in, they go to your account; as a guest, they stay in this browser. A local skill can be added to your account later from its page. Limits per skill: 200 files, 2 MB per file, 20 MB.
+
+**Import from GitHub** (needs an account). Paste the link to a skill's `SKILL.md` or its folder, for example `https://github.com/oscarprdev/my-prompts/blob/main/src/skills/review/SKILL.md`. The whole folder (references, scripts, assets) is downloaded into your directory. Name defaults to the skill's own name, and you can set the category on the way in.
+
+**Install.** A published skill has a public command that never expires. Copy it from its page, for example:
 
 ```bash
 # into ./.claude/skills/<name>
-curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh
+curl -fsSL 'http://localhost:8787/api/users/<user id>/skills/<name>/install.sh' | sh
 
 # into ~/.claude/skills/<name>, for every project
-curl -fsSL http://localhost:8787/api/skills/<name>/install.sh | sh -s -- --global
+curl -fsSL 'http://localhost:8787/api/users/<user id>/skills/<name>/install.sh' | sh -s -- --global
 ```
+
+The commands for your private skills are signed links that work for 1 hour. The app asks for new ones while a page is open, so copy them from there instead of saving them.
 
 ## Configuration
 
@@ -47,13 +55,11 @@ Locally they are read from `.env` through the Makefile. On Vercel set them in th
 
 ## Sign-in
 
-Every page needs a signed-in user. The login page posts the email and password to Auth Manager from a Server Action, keeps the bearer token it returns in a 30-day HttpOnly cookie on this domain, and every request asks Auth Manager whether the token is still valid. New accounts verify their email before they can sign in, forgotten passwords go through Auth Manager's hosted page, and signing out ends the session there too. `proxy.ts` redirects visitors without the cookie early; the pages check the session again inside their `Suspense` boundaries.
-
-The API itself has no sign-in yet: the UI calls it from the browser as before.
+The overview, local skills, users and published skills are public. Private skill pages and everything that writes to an account need a session. The login page posts the email and password to Auth Manager from a Server Action, keeps the bearer token it returns in a 30-day HttpOnly cookie on this domain, and asks Auth Manager whether the token is still valid. New accounts verify their email before they can sign in, forgotten passwords go through Auth Manager's hosted page, and signing out ends the session there too. `proxy.ts` only redirects visits without a cookie away from private pages; the pages check the session again inside their `Suspense` boundaries.
 
 ## Architecture
 
-Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hugeicons and Tailwind v4. It follows the tiny-bucket look: warm neutrals, fills and spacing instead of borders, light and dark by system setting. Pages fetch from the API on the server inside `Suspense`, interactive parts (category editor, imports, file viewer) are client components that call this app's own `/backend/*` route. The session token lives in an HttpOnly cookie, so that route (and the server components) add it as a bearer token, and the API answers from the signed-in user's own skills. The browser never talks to the API directly, so the API doesn't need CORS for this app.
+Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hugeicons and Tailwind v4, dark and light by system setting. Pages fetch from the API on the server inside `Suspense`, and nothing from the API is cached, so a removed skill is not served again. Interactive parts (overview, imports, file viewer, publishing) are client components that call this app's own `/backend/*` route. For private paths that route adds the session token from the HttpOnly cookie; the public `published` and `users` paths are read-only and never get it. The browser never talks to the API directly, so the API doesn't need CORS for this app.
 
 ## Development
 
