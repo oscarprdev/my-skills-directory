@@ -73,6 +73,8 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
           <AlertDialogTitle className="break-all">Delete “{skill.name}”?</AlertDialogTitle>
           <AlertDialogDescription className="text-pretty">
             The skill and all its files are deleted for good. Copies already installed in projects stay.
+            {skill.publication &&
+              " This also removes the public copy. Nobody will be able to view or install it from here."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (

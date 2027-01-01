@@ -21,6 +21,7 @@ import { ApiError, apiMessage } from "@/lib/api";
 import { listSkills, serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 import { pluralize } from "@/lib/format";
+import { publishedHref } from "@/lib/skill-entry";
 import { categoryFacets, categoryOf, formatDate, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
@@ -35,7 +36,8 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  if (!(await requireSession(`/skills/${encodeURIComponent(name)}`))) return <SessionUnavailable />;
+  const session = await requireSession(`/skills/${encodeURIComponent(name)}`);
+  if (!session) return <SessionUnavailable />;
   const result = await Promise.all([
     serverApi.getSkill(name),
     // Only feeds the category suggestions of the edit dialog: the page works without it.
@@ -87,6 +89,20 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
         {result.skill.description && (
           <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
             <bdi>{result.skill.description}</bdi>
+          </p>
+        )}
+        {result.skill.publication && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>
+              Published {formatDate(result.skill.publication.publishedAt)}
+              {result.skill.hasUnpublishedChanges && " · has unpublished changes"}
+            </span>
+            <Link
+              href={publishedHref(session.user.id, result.skill.name)}
+              className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              View public page
+            </Link>
           </p>
         )}
       </header>
