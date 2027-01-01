@@ -10,26 +10,29 @@ import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { browserApi, ApiError, type Skill } from "@/lib/api";
+import { validateOptionalSkillName } from "@/lib/skill-name";
+import type { ExistingSkill } from "@/lib/skills-query";
 
 const EXAMPLE_URL = "https://github.com/owner/repo/blob/main/skills/review/SKILL.md";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  categories: string[];
+  /** The skills already in the directory. */
+  skills: ExistingSkill[];
 };
 
-export function GitHubImportDialog({ open, onOpenChange, categories }: Props) {
+export function GitHubImportDialog({ open, onOpenChange, skills }: Props) {
   // Changing the key remounts the form, which is how “Import more” starts over.
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
-      <GitHubForm key={round} categories={categories} onAnother={() => setRound((r) => r + 1)} />
+      <GitHubForm key={round} skills={skills} onAnother={() => setRound((r) => r + 1)} />
     </ImportDialogFrame>
   );
 }
 
-function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onAnother: () => void }) {
+function GitHubForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: () => void }) {
   const router = useRouter();
   const urlId = useId();
   const [url, setUrl] = useState("");
@@ -40,6 +43,11 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
   const [error, setError] = useState<string | null>(null);
   const [importing, startTransition] = useTransition();
   const [imported, setImported] = useState<Skill | null>(null);
+
+  // A typed name that is already taken needs the same confirmation as one the API turned down.
+  const nameTaken = skills.some((s) => s.name === name.trim());
+  const mustConfirm = conflict || nameTaken;
+  const nameProblem = validateOptionalSkillName(name);
 
   function clearConflict() {
     setConflict(false);
@@ -69,6 +77,7 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
   return (
     <form
       className="grid grid-cols-[minmax(0,1fr)] gap-6"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -99,6 +108,7 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
           />
         </div>
         <ImportMetaFields
+          skills={skills}
           name={name}
           onNameChange={(value) => {
             setName(value);
@@ -106,7 +116,6 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
           }}
           category={category}
           onCategoryChange={setCategory}
-          categories={categories}
           conflict={conflict}
           overwrite={overwrite}
           onOverwriteChange={setOverwrite}
@@ -115,7 +124,10 @@ function GitHubForm({ categories, onAnother }: Pick<Props, "categories"> & { onA
       </div>
       <DialogFooter>
         <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-        <Button type="submit" disabled={importing || !url.trim() || (conflict && !overwrite)}>
+        <Button
+          type="submit"
+          disabled={importing || !url.trim() || Boolean(nameProblem) || (mustConfirm && !overwrite)}
+        >
           {importing && <Spinner data-icon="inline-start" />}
           Import
         </Button>

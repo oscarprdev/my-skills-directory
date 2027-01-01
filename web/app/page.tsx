@@ -7,7 +7,6 @@ import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton
 import { ApiError } from "@/lib/api";
 import { serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
-import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function Home() {
   return (
@@ -20,7 +19,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Suspense fallback={<ImportMenu categories={[]} />}>
+          <Suspense fallback={<ImportMenu skills={[]} />}>
             <ImportAction />
           </Suspense>
         </div>
@@ -32,14 +31,11 @@ export default function Home() {
   );
 }
 
-/** The import button, with existing categories offered as suggestions. */
+/** The import button, with the existing skills offered as suggestions and to spot replacements. */
 async function ImportAction() {
   await requireSession();
   const skills = await serverApi.listSkills().catch(() => []);
-  const categories = categoryFacets(skills)
-    .map((c) => c.name)
-    .filter((c) => c !== UNCATEGORIZED);
-  return <ImportMenu categories={categories} />;
+  return <ImportMenu skills={skills.map(({ name, category }) => ({ name, category }))} />;
 }
 
 async function Skills() {

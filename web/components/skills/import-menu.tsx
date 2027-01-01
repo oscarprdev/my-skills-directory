@@ -13,16 +13,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { ExistingSkill } from "@/lib/skills-query";
 
 type Source = "github" | "upload";
 
 /** The Import button: a menu that opens the dialog for the chosen source. */
 export function ImportMenu({
-  categories,
+  skills,
   variant = "default",
   align = "end",
 }: {
-  categories: string[];
+  /** The skills in the directory now, so the dialogs can suggest names and categories and spot replacements. */
+  skills: ExistingSkill[];
   variant?: "default" | "secondary";
   align?: "start" | "center" | "end";
 }) {
@@ -50,12 +52,12 @@ export function ImportMenu({
       <GitHubImportDialog
         open={source === "github"}
         onOpenChange={(open) => setSource(open ? "github" : null)}
-        categories={categories}
+        skills={skills}
       />
       <UploadImportDialog
         open={source === "upload"}
         onOpenChange={(open) => setSource(open ? "upload" : null)}
-        categories={categories}
+        skills={skills}
       />
     </>
   );

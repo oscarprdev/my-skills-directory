@@ -60,7 +60,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
         icon={FolderOpenIcon}
         title="No skills yet"
         description="Import a skill folder from your computer or from GitHub and it will show up here."
-        action={<ImportMenu categories={[]} variant="secondary" align="center" />}
+        action={<ImportMenu skills={[]} variant="secondary" align="center" />}
       />
     );
   }
