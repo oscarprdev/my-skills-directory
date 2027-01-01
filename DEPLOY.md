@@ -22,6 +22,6 @@ Push to `main` → Vercel auto-redeploys. `NEXT_PUBLIC_*` variables are baked in
 ## Troubleshooting
 
 - **"Can't load your skills" on every page:** `API_URL` is missing or wrong in Vercel, or the API is down. Open `<api>/api/skills` in the browser to tell them apart.
-- **Every user sees the same skills, or the demo sees yours:** the API runs open. Set `AUTH_URL` on the API (Railway) so it checks the session token, and `OWNER_EMAIL` to the one account that works in the committed `skills/`. Every other account, the demo included, gets its own empty skills.
+- **Every user sees the same skills:** the API runs open. Set `AUTH_URL` on the API (Railway) so it checks the session token, and `OWNER_EMAIL` to the one account that works in the committed `skills/`. Every other account gets its own empty skills.
 - **You see no skills after setting `AUTH_URL`:** `OWNER_EMAIL` is empty or isn't the email you sign in with.
 - **"Sign-in isn't available right now":** Auth Manager can't be reached from the server, or this origin isn't registered for the app there. Check `AUTH_URL` and the app's origins in Auth Manager.

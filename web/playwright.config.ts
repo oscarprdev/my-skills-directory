@@ -36,8 +36,6 @@ export default defineConfig({
         AUTH_URL: E2E_AUTH_URL,
         AUTH_APP_ID: "my-skills-directory",
         APP_URL: `http://localhost:${APP_PORT}`,
-        DEMO_EMAIL: E2E_USER.email,
-        DEMO_PASSWORD: E2E_USER.password,
         // Nothing listens here: the overview shows its "backend not running" notice.
         API_URL: "http://127.0.0.1:9",
         NEXT_TELEMETRY_DISABLED: "1",
