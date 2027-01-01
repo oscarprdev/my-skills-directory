@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SessionUnavailable } from "@/components/session-unavailable";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { SkillActions } from "@/components/skills/skill-actions";
@@ -27,6 +28,8 @@ import { categoryFacets, categoryOf, formatDate, UNCATEGORIZED } from "@/lib/ski
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
+      {/* Publishing or removing elsewhere changes what this page says and what Delete warns about. */}
+      <RefreshOnReturn />
       <Suspense fallback={<DetailSkeleton />}>
         <SkillLoader params={params} />
       </Suspense>
