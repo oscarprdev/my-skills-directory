@@ -189,6 +189,15 @@ export function FileContent({ path, content }: { path: string; content: string }
   );
 }
 
+/** A file exactly as written, comments and frontmatter included. */
+export function RawContent({ content }: { content: string }) {
+  return (
+    <pre className="surface rounded-2xl p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
+      {content}
+    </pre>
+  );
+}
+
 /**
  * Loads and caches file contents on demand. Bump `version` when the files may have changed
  * (for example after the agent writes) to drop the cache.

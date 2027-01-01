@@ -1,7 +1,8 @@
 // One list, three sources. Names repeat across sources and users, so a mixed list is never keyed or
 // linked by name alone.
 
-import type { PublishedSkill, Skill } from "@/lib/api";
+import type { Author, PublishedSkill, Skill } from "@/lib/api";
+import type { Viewer } from "@/lib/auth/gate";
 import type { LocalSkill } from "@/lib/local-skills/local-skills";
 
 export type SkillEntry =
@@ -34,4 +35,12 @@ export function entryHref(entry: SkillEntry): string {
     case "user":
       return publishedHref(entry.skill.author.id, entry.skill.name);
   }
+}
+
+/**
+ * Only the publisher can remove a published skill. The app role and permissions never count, and the
+ * API decides in the end.
+ */
+export function canUnpublish(viewer: Viewer, author: Pick<Author, "id">): boolean {
+  return viewer.kind === "user" && viewer.session.user.id === author.id;
 }
