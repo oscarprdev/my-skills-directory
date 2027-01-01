@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import { downstreamHeaders, upstreamHeaders, upstreamPath } from "@/lib/api-proxy";
+import { downstreamHeaders, upstreamHeaders, upstreamPath, upstreamSignal } from "@/lib/api-proxy";
 import { API_URL } from "@/lib/api-server";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
@@ -33,6 +33,7 @@ async function forward(request: Request, context: RouteContext<"/backend/[...pat
       duplex: "half",
       redirect: "manual",
       cache: "no-store",
+      signal: upstreamSignal(target),
     } as RequestInit);
   } catch {
     return json("Can't reach the API. Check that it's running and try again.", 502);

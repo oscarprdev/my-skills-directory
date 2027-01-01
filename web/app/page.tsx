@@ -6,7 +6,7 @@ import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
-import { serverApi } from "@/lib/api-server";
+import { listSkills, serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 
 export default function Home() {
@@ -35,14 +35,14 @@ export default function Home() {
 /** The import button, with the existing skills offered as suggestions and to spot replacements. */
 async function ImportAction() {
   if (!(await requireSession())) return null;
-  const skills = await serverApi.listSkills().catch(() => []);
+  const skills = await listSkills().catch(() => []);
   return <ImportMenu skills={skills.map(({ name, category }) => ({ name, category }))} />;
 }
 
 async function Skills() {
   if (!(await requireSession())) return <SessionUnavailable />;
   const [result, categoryInstalls] = await Promise.all([
-    serverApi.listSkills().then(
+    listSkills().then(
       (skills) => ({ skills, error: null }),
       (err: unknown) => ({
         skills: null,

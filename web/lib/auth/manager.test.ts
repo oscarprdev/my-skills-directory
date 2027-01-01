@@ -111,6 +111,24 @@ describe("getSession", () => {
   });
 });
 
+/** A server that never answers: only the abort signal ends the call. */
+const hanging: typeof globalThis.fetch = (_input, init) =>
+  new Promise((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+  });
+
+describe("timeouts", () => {
+  const slow = new AuthManager({ ...CONFIG, fetch: hanging, timeoutMs: 10 });
+
+  it("gives up on a session check without calling the token invalid", async () => {
+    expect(await slow.getSession("tok")).toEqual({ status: "unavailable" });
+  });
+
+  it("gives up on a sign-in", async () => {
+    expect(await slow.signIn({ email: "a@b.c", password: "secret-1" })).toMatchObject({ code: "unavailable" });
+  });
+});
+
 describe("authErrorCode", () => {
   it.each([
     [429, undefined, "rate_limited"],

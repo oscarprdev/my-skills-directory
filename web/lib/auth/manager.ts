@@ -7,6 +7,7 @@
  * No dependency on Next.js request APIs, so Server Actions and unit tests can
  * both use it.
  */
+import { AUTH_TIMEOUT_MS } from "../timeouts";
 
 /** The session as Auth Manager returns it, with the user's role in this app. */
 export type AppSession = {
@@ -51,6 +52,8 @@ export type AuthManagerConfig = {
   /** This app's public URL: where verification links come back to. */
   appUrl: string;
   fetch?: typeof fetch;
+  /** Per call. Defaults to `AUTH_TIMEOUT_MS`. */
+  timeoutMs?: number;
 };
 
 /** Plain wording for each failure, safe to show on the form. */
@@ -129,6 +132,7 @@ export class AuthManager implements AuthProvider {
       response = await this.fetch(`${this.config.baseUrl}/api/auth/get-session`, {
         headers: this.headers(token),
         cache: "no-store",
+        signal: this.signal(),
       });
     } catch {
       return { status: "unavailable" };
@@ -156,10 +160,15 @@ export class AuthManager implements AuthProvider {
         headers: { ...this.headers(token), "content-type": "application/json" },
         body: JSON.stringify(body),
         cache: "no-store",
+        signal: this.signal(),
       });
     } catch {
       return new Response(null, { status: 503 });
     }
+  }
+
+  private signal(): AbortSignal {
+    return AbortSignal.timeout(this.config.timeoutMs ?? AUTH_TIMEOUT_MS);
   }
 
   private headers(token?: string): Record<string, string> {

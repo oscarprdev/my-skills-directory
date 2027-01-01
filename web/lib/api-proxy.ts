@@ -4,6 +4,8 @@
  * route handler adds it and forwards the call. Only these paths go through.
  */
 
+import { API_TIMEOUT_MS } from "./timeouts";
+
 const ALLOWED_ROOTS = new Set(["skills", "categories", "imports"]);
 
 /** Hop-by-hop and server details that must not travel in either direction. */
@@ -16,6 +18,11 @@ export function upstreamPath(segments: string[]): string | null {
   if (api !== "api" || !root || !ALLOWED_ROOTS.has(root)) return null;
   if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) return null;
   return `/${segments.map(encodeURIComponent).join("/")}`;
+}
+
+/** How long the API has to answer `target`. Imports and uploads get no limit. */
+export function upstreamSignal(target: string): AbortSignal | undefined {
+  return target.startsWith("/api/imports/") ? undefined : AbortSignal.timeout(API_TIMEOUT_MS);
 }
 
 /** The headers sent to the API: a few from the browser plus the bearer token. */
