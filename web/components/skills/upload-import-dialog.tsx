@@ -9,8 +9,9 @@ import { ImportDialogFrame, ImportDone, ImportHeader, ImportMetaFields } from "@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { browserApi, ApiError, type Skill } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { formatBytes, pluralize } from "@/lib/format";
+import type { ImportedSkill, ImportTarget } from "@/lib/import-target";
 import {
   fromPicker,
   groupSkills,
@@ -26,26 +27,32 @@ import { cn } from "@/lib/utils";
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The skills already in the directory, to tell which uploads replace one. */
+  /** Where the skills go. */
+  target: ImportTarget;
+  /** The skills already there, to tell which uploads replace one. */
   skills: ExistingSkill[];
 };
 
 type Status =
   | { state: "uploading" }
-  | { state: "done"; skill: Skill; replaced: boolean }
+  | { state: "done"; skill: ImportedSkill; replaced: boolean }
   | { state: "error"; message: string };
 
-export function UploadImportDialog({ open, onOpenChange, skills }: Props) {
+export function UploadImportDialog({ open, onOpenChange, target, skills }: Props) {
   // Changing the key remounts the form, which is how “Import more” starts over.
   const [round, setRound] = useState(0);
   return (
     <ImportDialogFrame open={open} onOpenChange={onOpenChange}>
-      <UploadForm key={round} skills={skills} onAnother={() => setRound((r) => r + 1)} />
+      <UploadForm key={round} target={target} skills={skills} onAnother={() => setRound((r) => r + 1)} />
     </ImportDialogFrame>
   );
 }
 
-function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: () => void }) {
+function UploadForm({
+  target: destination,
+  skills,
+  onAnother,
+}: Pick<Props, "target" | "skills"> & { onAnother: () => void }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<NamedSkill[]>([]);
@@ -131,7 +138,7 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
     const results = await Promise.all(
       targets.map(async ({ item, target, replacing }): Promise<[string, Status]> => {
         try {
-          const skill = await browserApi.importUpload(item.files, {
+          const skill = await destination.importSkill(item, {
             name: single ? name.trim() : "",
             // Replacing without a category keeps the one the skill has, instead of clearing it.
             category: category.trim() || existingByName.get(target)?.category || "",
@@ -151,7 +158,9 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
 
     setStatuses((prev) => ({ ...prev, ...Object.fromEntries(results) }));
     setImporting(false);
-    if (results.some(([, status]) => status.state === "done")) router.refresh();
+    // The server renders the account's skills; the browser's own update by themselves.
+    const imported = results.some(([, status]) => status.state === "done");
+    if (imported && destination.destination === "account") router.refresh();
   }
 
   if (items.length > 0 && done.length === items.length) {
@@ -185,7 +194,11 @@ function UploadForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
     >
       <ImportHeader
         title="Import from your computer"
-        description="Drop one or more skill folders, or a folder that holds several. A skill with the name of one you already have replaces it."
+        description={
+          destination.destination === "account"
+            ? "Drop one or more skill folders, or a folder that holds several. A skill with the name of one you already have replaces it."
+            : "Drop one or more skill folders, or a folder that holds several. They are saved in this browser only, and one with the same name is replaced."
+        }
       />
 
       <div className="grid gap-3">

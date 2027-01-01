@@ -26,7 +26,16 @@ import {
 } from "@/lib/skills-query";
 
 /** `categoryInstalls` holds the install-all commands the API offers for each category. */
-export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; categoryInstalls: Category[] }) {
+export function SkillBrowser({
+  skills,
+  categoryInstalls,
+  destination = "account",
+}: {
+  skills: Skill[];
+  categoryInstalls: Category[];
+  /** Where an import from the empty state goes. */
+  destination?: "account" | "device";
+}) {
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>("name");
@@ -76,7 +85,13 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
         icon={FolderOpenIcon}
         title="No skills yet"
         description="Import a skill folder from your computer or from GitHub and it will show up here."
-        action={<ImportMenu skills={[]} variant="secondary" align="center" />}
+        action={
+          destination === "account" ? (
+            <ImportMenu destination="account" skills={[]} variant="secondary" align="center" />
+          ) : (
+            <ImportMenu destination="device" variant="secondary" align="center" />
+          )
+        }
       />
     );
   }

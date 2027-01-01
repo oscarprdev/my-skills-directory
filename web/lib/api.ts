@@ -178,7 +178,9 @@ export class ApiClient {
       throw new ApiError(0, "Can't reach the API. Check that it's running and try again.");
     }
     if (!res.ok) {
-      throw toApiError(res.status, (await res.json().catch(() => null)) as ErrorBody, res.statusText);
+      // A host in front of the API can refuse a large upload with a body that isn't JSON.
+      const fallback = res.status === 413 ? "That upload is too large to send from here." : res.statusText;
+      throw toApiError(res.status, (await res.json().catch(() => null)) as ErrorBody, fallback);
     }
     if (res.status === 204) return undefined as T;
     const type = res.headers.get("Content-Type") ?? "";

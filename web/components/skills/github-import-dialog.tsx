@@ -9,7 +9,8 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { browserApi, ApiError, type Skill } from "@/lib/api";
+import { browserApi, ApiError } from "@/lib/api";
+import { accountSkill, type ImportedSkill } from "@/lib/import-target";
 import { validateOptionalSkillName } from "@/lib/skill-name";
 import type { ExistingSkill } from "@/lib/skills-query";
 
@@ -42,7 +43,7 @@ function GitHubForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
   const [overwrite, setOverwrite] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, startTransition] = useTransition();
-  const [imported, setImported] = useState<Skill | null>(null);
+  const [imported, setImported] = useState<ImportedSkill | null>(null);
 
   // A typed name that is already taken needs the same confirmation as one the API turned down.
   const nameTaken = skills.some((s) => s.name === name.trim());
@@ -59,7 +60,7 @@ function GitHubForm({ skills, onAnother }: Pick<Props, "skills"> & { onAnother: 
     startTransition(async () => {
       try {
         const skill = await browserApi.importFromGitHub({ url: url.trim(), name: name.trim(), category, overwrite });
-        setImported(skill);
+        setImported(accountSkill(skill));
         router.refresh();
       } catch (err) {
         if (err instanceof ApiError && err.status === 409 && !overwrite) {

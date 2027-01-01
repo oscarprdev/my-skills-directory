@@ -16,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import type { Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
+import type { ImportedSkill } from "@/lib/import-target";
 import { validateOptionalSkillName } from "@/lib/skill-name";
 import { usedCategories, type ExistingSkill } from "@/lib/skills-query";
 
@@ -162,7 +162,7 @@ export function ImportDone({
   replaced = NO_NAMES,
   onAnother,
 }: {
-  skills: Skill[];
+  skills: ImportedSkill[];
   replaced?: string[];
   onAnother: () => void;
 }) {
@@ -174,12 +174,17 @@ export function ImportDone({
       ? `${replacedCount === 1 ? "Updated" : "Imported"} “${only.name}”`
       : `${replacedCount === skills.length ? "Updated" : "Imported"} ${skills.length} skills`;
 
+  // Only skills in the account have an install command.
+  const onDevice = !only.install;
+  const kept = onDevice ? "saved in this browser" : "in your directory now";
   const description =
     skills.length === 1
-      ? `${pluralize(only.fileCount, "file")} ${replacedCount === 1 ? "now replace the old ones" : "copied into your directory"}. Install it in a project with this command.`
+      ? onDevice
+        ? `${pluralize(only.fileCount, "file")} ${replacedCount === 1 ? "now replace the old ones" : "saved in this browser"}.`
+        : `${pluralize(only.fileCount, "file")} ${replacedCount === 1 ? "now replace the old ones" : "copied into your directory"}. Install it in a project with this command.`
       : replacedCount === 0
-        ? "They are in your directory now, with the same category."
-        : `They are in your directory now. ${pluralize(replacedCount, "skill")} replaced the existing version.`;
+        ? `They are ${kept}, with the same category.`
+        : `They are ${kept}. ${pluralize(replacedCount, "skill")} replaced the existing version.`;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -188,16 +193,16 @@ export function ImportDone({
         <DialogDescription className="text-pretty">{description}</DialogDescription>
       </DialogHeader>
       {skills.length === 1 ? (
-        <InstallSlip command={only.install.project} />
+        only.install && <InstallSlip command={only.install.project} />
       ) : (
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {skills.map((skill) => (
             <li key={skill.name} className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
               <Link
-                href={`/skills/${skill.name}`}
+                href={skill.href}
                 className="truncate rounded-lg text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {skill.name}
+                <bdi>{skill.name}</bdi>
               </Link>
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                 {replaced.includes(skill.name) ? "Updated · " : ""}
@@ -212,7 +217,7 @@ export function ImportDone({
           Import more
         </Button>
         {skills.length === 1 ? (
-          <Button render={<Link href={`/skills/${only.name}`} />}>Open skill</Button>
+          <Button render={<Link href={only.href} />}>Open skill</Button>
         ) : (
           <DialogClose render={<Button />}>Done</DialogClose>
         )}

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SessionUnavailable } from "@/components/session-unavailable";
-import { PendingImportMenu } from "@/components/skills/pending-import-menu";
+import { PendingImportMenu, type ImportDestination } from "@/components/skills/pending-import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
@@ -20,7 +20,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <PendingImportMenu skills={importSuggestions()} />
+          <PendingImportMenu destination={importDestination()} skills={importSuggestions()} />
         </div>
       </div>
       <Suspense fallback={<SkillBrowserSkeleton />}>
@@ -28,6 +28,12 @@ export default function Home() {
       </Suspense>
     </main>
   );
+}
+
+/** Signed-in users import into their account, guests into this browser. */
+async function importDestination(): Promise<ImportDestination> {
+  const viewer = await getViewer();
+  return viewer.kind === "user" ? "account" : viewer.kind === "guest" ? "device" : null;
 }
 
 /**
@@ -43,7 +49,7 @@ async function importSuggestions() {
 async function Skills() {
   const viewer = await getViewer();
   if (viewer.kind === "unavailable") return <SessionUnavailable />;
-  if (viewer.kind === "guest") return <SkillBrowser skills={[]} categoryInstalls={[]} />;
+  if (viewer.kind === "guest") return <SkillBrowser destination="device" skills={[]} categoryInstalls={[]} />;
   const [result, categoryInstalls] = await Promise.all([
     listSkills().then(
       (skills) => ({ skills, error: null }),
