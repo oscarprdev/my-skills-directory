@@ -59,33 +59,6 @@ test("an unpublished skill is gone everywhere, also after Back", async ({ browse
 });
 
 test("Back to a page the app no longer keeps asks for it again", async ({ page, request }) => {
-  // TEMPORARY diagnostics.
-  await page.addInitScript(() => {
-    // eslint-disable-next-line unicorn/consistent-function-scoping -- it runs in the browser
-    const log = (text: string) => console.log(`DIAG ${Math.round(performance.now())} ${location.pathname} ${text}`);
-    for (const target of [window, document]) {
-      const add = target.addEventListener.bind(target);
-      const remove = target.removeEventListener.bind(target);
-      target.addEventListener = (type: string, listener: EventListenerOrEventListenerObject, options?: unknown) => {
-        if (/popstate|pageshow|visibility/.test(type))
-          log(`add ${type} ${typeof listener === "function" ? listener.toString().slice(0, 60) : "object"}`);
-        add(type, listener, options as boolean);
-      };
-      target.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject, options?: unknown) => {
-        if (/popstate|pageshow|visibility/.test(type))
-          log(`remove ${type} ${typeof listener === "function" ? listener.toString().slice(0, 60) : "object"}`);
-        remove(type, listener, options as boolean);
-      };
-    }
-    window.addEventListener("popstate", () => log("POPSTATE"), true);
-    const originalFetch = window.fetch;
-    window.fetch = (input, init) => {
-      log(
-        `fetch ${String(input instanceof Request ? input.url : input)} ${JSON.stringify(init?.headers ?? {}).slice(0, 90)}`,
-      );
-      return originalFetch(input, init);
-    };
-  });
   await page.goto(`${profile}/skills/code-review`);
   await expect(title(page, "code-review")).toBeVisible();
 

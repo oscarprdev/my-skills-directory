@@ -10,9 +10,8 @@ let refreshStartedAt = 0;
 /** When the person last went Back or Forward without leaving the app. */
 let traversedAt = 0;
 
-// In the capture phase, so it is noted before the router renders the page it restores.
 if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => (traversedAt = Date.now()), true);
+  window.addEventListener("popstate", () => (traversedAt = Date.now()));
 }
 
 /** Whether something else on the page asked for its data a moment ago. */
@@ -55,27 +54,24 @@ export function useOnReturn(onReturn: () => void) {
       if (document.visibilityState === "visible") back();
     }
 
-    // Effects run again when a hidden route is shown. A route Next no longer kept mounts anew, but Back
-    // and Forward give it cached data however old. Any other first mount has nothing to refresh.
-    console.warn(`DIAG effect hidden=${wasHidden.current} age=${Date.now() - traversedAt}`);
-    let later: ReturnType<typeof setTimeout> | undefined;
+    // Effects run again when a hidden route is shown. Any other first mount has nothing to refresh,
+    // unless Back or Forward rebuilt a route Next had dropped: that gets cached data however old. The
+    // router restores before our `popstate` listener has run, so that is only known a task later.
+    let rebuilt: ReturnType<typeof setTimeout> | undefined;
     if (wasHidden.current) {
       wasHidden.current = false;
       lastRef.current = 0;
       back();
-    } else if (Date.now() - traversedAt < ONE_RETURN_MS) {
-      // After the commit that restores the page, not inside it.
-      later = setTimeout(() => {
-        console.warn("DIAG deferred back");
-        lastRef.current = 0;
-        back();
+    } else {
+      rebuilt = setTimeout(() => {
+        if (Date.now() - traversedAt < ONE_RETURN_MS) back();
       });
     }
     window.addEventListener("pageshow", onPageShow);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       wasHidden.current = true;
-      clearTimeout(later);
+      clearTimeout(rebuilt);
       window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
