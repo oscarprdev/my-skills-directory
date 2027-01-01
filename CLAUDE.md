@@ -7,7 +7,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 - Never start the dev server or test features yourself. Verify with `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` in `web/` (or `make test`). The user tests features manually, and the end-to-end tests (`pnpm test:e2e`) run on GitHub Actions.
 - Lint is oxlint (`web/.oxlintrc.json`) and formatting is oxfmt (`web/.oxfmtrc.json`). Turn a rule off only with a reason next to it.
 - Unit tests are Vitest, next to the code as `*.test.ts`. Add or update them when you change logic in `web/lib`. Keep Server Actions thin and the logic in `web/lib` as pure functions or classes with injected dependencies.
-- End-to-end tests are Playwright in `web/e2e/`, one happy path and one error path per main feature, small scenarios only, against `web/e2e/fake-auth.ts`.
+- End-to-end tests are Playwright in `web/e2e/`, one happy path and one error path per main feature, small scenarios only, against `web/e2e/fake-auth.ts` and `web/e2e/fake-api.ts`.
 - Git hooks (lefthook, from the repo root) block commits unless formatting, lint and unit tests pass. Never skip them with `--no-verify`.
 - Public pages are `/`, `/local/*`, `/users/*`, `/login` and `/signup`: they use `getViewer()` and must work for guests. Private pages (`/skills/*`) call `requireSession()` inside their `Suspense` boundary, and Server Actions that write check the session first. `web/proxy.ts` only redirects visits without a cookie away from private pages. Auth Manager is the only source of accounts: never add local passwords or users.
 - Commit in small work units with Conventional Commit messages.
@@ -30,7 +30,7 @@ web/                         Next.js UI
   lib/api.ts                 typed API client and its types; `api-server.ts` is the server transport (reads API_URL, adds the session token), `app/backend/[...path]` forwards the browser's calls with the token
   lib/auth/                  Auth Manager client, session cookie and checks
   lib/local-skills/          skills kept in the browser (IndexedDB); only files the person picked go there
-  e2e/                       Playwright tests and the fake Auth Manager
+  e2e/                       Playwright tests, the fake Auth Manager and the fake skills API
 .github/workflows/ci.yml     format, lint, types, unit tests, build and e2e
 lefthook.yml                 pre-commit and commit-msg hooks (installed by `make install`)
 ```
