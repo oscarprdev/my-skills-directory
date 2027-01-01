@@ -4,6 +4,7 @@ import { E2E_USER } from "./env";
 
 test("signs in and lands on the skills overview, signed in", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   await page.getByLabel("Email").fill(E2E_USER.email);

@@ -7,7 +7,7 @@ import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
 import { listSkills, serverApi } from "@/lib/api-server";
-import { getSession, requireSession } from "@/lib/auth/session";
+import { getViewer } from "@/lib/auth/session";
 
 export default function Home() {
   return (
@@ -32,16 +32,18 @@ export default function Home() {
 
 /**
  * The existing skills, for the import dialogs to suggest names and spot replacements. Not awaited by
- * the page, and empty without a verified session: `Skills` is what redirects.
+ * the page, and empty without a verified session.
  */
 async function importSuggestions() {
-  if ((await getSession()).status !== "valid") return [];
+  if ((await getViewer()).kind !== "user") return [];
   const skills = await listSkills().catch(() => []);
   return skills.map(({ name, category }) => ({ name, category }));
 }
 
 async function Skills() {
-  if (!(await requireSession())) return <SessionUnavailable />;
+  const viewer = await getViewer();
+  if (viewer.kind === "unavailable") return <SessionUnavailable />;
+  if (viewer.kind === "guest") return <SkillBrowser skills={[]} categoryInstalls={[]} />;
   const [result, categoryInstalls] = await Promise.all([
     listSkills().then(
       (skills) => ({ skills, error: null }),

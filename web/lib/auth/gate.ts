@@ -13,6 +13,28 @@ export type Gate = { kind: "allow"; session: AppSession } | { kind: "redirect"; 
 /** The route that deletes a rejected cookie: Server Components can't. */
 export const EXPIRED_SESSION_PATH = "/session/expired";
 
+/**
+ * Who is looking at a public page. `sessionEnded` means there was a cookie and Auth Manager
+ * rejected it. `unavailable` is not a guest: nobody knows who this is.
+ */
+export type Viewer =
+  | { kind: "user"; session: AppSession }
+  | { kind: "guest"; sessionEnded: boolean }
+  | { kind: "unavailable" };
+
+export function viewerFrom(state: SessionState): Viewer {
+  switch (state.status) {
+    case "valid":
+      return { kind: "user", session: state.session };
+    case "anonymous":
+      return { kind: "guest", sessionEnded: false };
+    case "invalid":
+      return { kind: "guest", sessionEnded: true };
+    case "unavailable":
+      return { kind: "unavailable" };
+  }
+}
+
 const withNext = (path: string, next: string) => (next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`);
 
 export function gateSession(state: SessionState, next: string): Gate {

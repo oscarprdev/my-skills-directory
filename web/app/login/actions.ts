@@ -54,5 +54,5 @@ export async function signUp(_previous: SignUpState, formData: FormData): Promis
 
 export async function logout(): Promise<void> {
   await endSession();
-  redirect("/login");
+  redirect("/");
 }

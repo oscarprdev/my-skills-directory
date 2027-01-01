@@ -1,9 +1,9 @@
-import { PUBLIC_PATHS } from "./cookie";
+import { PRIVATE_PREFIX } from "./cookie";
 
 /**
- * Where Proxy sends a request, or null to let it through. It only sees whether
- * the cookie exists, which says nothing about the token being valid, so it never
- * sends anyone away from a public page: that would loop on a stale cookie.
+ * Where Proxy sends a request, or null to let it through. Only private paths need the cookie, so a
+ * mistyped address still shows not-found. It only sees whether the cookie exists, which says nothing
+ * about the token being valid: the private page's own check is the real one.
  */
 export function loginRedirect({
   pathname,
@@ -14,6 +14,6 @@ export function loginRedirect({
   search: string;
   hasCookie: boolean;
 }): string | null {
-  if (hasCookie || PUBLIC_PATHS.has(pathname)) return null;
-  return pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
+  if (hasCookie || !pathname.startsWith(PRIVATE_PREFIX)) return null;
+  return `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
 }

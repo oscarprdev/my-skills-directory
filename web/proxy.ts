@@ -4,9 +4,9 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import { loginRedirect } from "@/lib/auth/proxy-rule";
 
 /**
- * Early redirect to the login page for signed-out visitors. Only the cookie's
- * presence is checked here: pages and Server Actions ask Auth Manager whether
- * the token behind it is still valid.
+ * Early redirect to the login page for visitors without a cookie who open a
+ * private page. Only the cookie's presence is checked here: pages and Server
+ * Actions ask Auth Manager whether the token behind it is still valid.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

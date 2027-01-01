@@ -9,7 +9,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 - Unit tests are Vitest, next to the code as `*.test.ts`. Add or update them when you change logic in `web/lib`. Keep Server Actions thin and the logic in `web/lib` as pure functions or classes with injected dependencies.
 - End-to-end tests are Playwright in `web/e2e/`, one happy path and one error path per main feature, small scenarios only, against `web/e2e/fake-auth.ts`.
 - Git hooks (lefthook, from the repo root) block commits unless formatting, lint and unit tests pass. Never skip them with `--no-verify`.
-- Every page checks the session with `requireSession()` inside its `Suspense` boundary and Server Actions check it first. `web/proxy.ts` only checks that the cookie exists. Public pages are `/login` and `/signup`. Auth Manager is the only source of accounts: never add local passwords or users.
+- Public pages are `/`, `/local/*`, `/users/*`, `/login` and `/signup`: they use `getViewer()` and must work for guests. Private pages (`/skills/*`) call `requireSession()` inside their `Suspense` boundary, and Server Actions that write check the session first. `web/proxy.ts` only redirects visits without a cookie away from private pages. Auth Manager is the only source of accounts: never add local passwords or users.
 - Commit in small work units with Conventional Commit messages.
 - Swappable implementations (fetchers, tools) use the Strategy pattern: a shared interface, one type per implementation, injected through constructors.
 
