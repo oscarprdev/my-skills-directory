@@ -1,3 +1,5 @@
+import { splitFrontmatter } from "@/lib/frontmatter";
+
 export const MAX_SKILL_NAME_LENGTH = 64;
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -25,21 +27,10 @@ export function slugify(text: string): string {
   return slug.slice(0, MAX_SKILL_NAME_LENGTH).replace(/-+$/, "");
 }
 
-const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/;
-const NAME_LINE = /^name:[ \t]*(.*)$/m;
-
-/** The `name` in a SKILL.md header, or "" when there is none. */
-function frontmatterName(markdown: string): string {
-  const text = markdown.replace(/^﻿/, "").replaceAll("\r\n", "\n");
-  const header = FRONTMATTER.exec(text)?.[1];
-  const raw = header ? (NAME_LINE.exec(header)?.[1] ?? "") : "";
-  return raw.trim().replace(/^(["'])(.*)\1$/, "$2");
-}
-
 /**
  * The name the API gives an uploaded skill when none is typed: the SKILL.md header name, then the
  * folder name. Knowing it up front lets the upload say whether a skill will replace an existing one.
  */
 export function defaultSkillName(skillMarkdown: string, folder: string): string {
-  return slugify(frontmatterName(skillMarkdown)) || slugify(folder) || "skill";
+  return slugify(splitFrontmatter(skillMarkdown).name ?? "") || slugify(folder) || "skill";
 }

@@ -78,19 +78,25 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate">{result.skill.name}</BreadcrumbPage>
+              <BreadcrumbPage className="truncate">
+                <bdi>{result.skill.name}</bdi>
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-3xl font-semibold text-balance break-words">{result.skill.name}</h1>
+            <h1 className="text-3xl font-semibold text-balance break-words">
+              <bdi>{result.skill.name}</bdi>
+            </h1>
             <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
           </div>
           <SkillActions skill={result.skill} categories={categories} />
         </div>
         {result.skill.description && (
-          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{result.skill.description}</p>
+          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
+            <bdi>{result.skill.description}</bdi>
+          </p>
         )}
       </header>
       <SkillDetailView skill={result.skill} />

@@ -42,13 +42,13 @@ export function SkillCard({
             href={`/skills/${skill.name}`}
             className="rounded-2xl outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
-            {skill.name}
+            <bdi>{skill.name}</bdi>
           </Link>
         </h3>
         <p className="truncate text-xs text-muted-foreground tabular-nums">{caption.join(" · ")}</p>
       </div>
       <p className="line-clamp-3 text-sm text-pretty text-muted-foreground">
-        {skill.description || "No description in SKILL.md."}
+        {skill.description ? <bdi>{skill.description}</bdi> : "No description in SKILL.md."}
       </p>
       <div className="absolute end-3 top-3 z-10 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-data-[popup-open]:opacity-100 pointer-coarse:opacity-100">
         <CopyButton
