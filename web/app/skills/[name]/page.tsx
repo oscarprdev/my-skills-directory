@@ -36,7 +36,11 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   if (!(await requireSession(`/skills/${encodeURIComponent(name)}`))) return <SessionUnavailable />;
-  const result = await Promise.all([serverApi.getSkill(name), listSkills()]).then(
+  const result = await Promise.all([
+    serverApi.getSkill(name),
+    // Only feeds the category suggestions of the edit dialog: the page works without it.
+    listSkills().catch(() => []),
+  ]).then(
     ([skill, all]) => ({ ok: true as const, skill, all }),
     (error: unknown) => ({ ok: false as const, error }),
   );
