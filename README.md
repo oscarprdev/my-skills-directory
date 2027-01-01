@@ -65,13 +65,13 @@ Next.js 16 with Cache Components, styled with shadcn `base-maia` on Base UI, Hug
 
 ```bash
 make test   # format check, oxlint, types, unit tests and build, the same as CI
-make e2e    # Playwright against a production build and a fake Auth Manager
+make e2e    # Playwright against a production build, a fake Auth Manager and a fake API
 ```
 
 - **Before each commit:** lefthook (installed by `make install`) checks the formatting of staged files, runs oxlint and the unit tests, and commitlint requires a [Conventional Commit](https://www.conventionalcommits.org) message.
 - **On GitHub:** [CI](.github/workflows/ci.yml) runs the checks and the end-to-end tests on every push to `main` and every pull request.
-- **Unit tests** (Vitest) sit next to the code as `*.test.ts`, starting with the Auth Manager client in `web/lib/auth/`.
-- **End-to-end tests** (Playwright, `web/e2e/`) cover signing in: one happy path and one wrong password, against `web/e2e/fake-auth.ts`.
+- **Unit tests** (Vitest) sit next to the code as `*.test.ts`, for the logic in `web/lib/` and the Markdown renderer.
+- **End-to-end tests** (Playwright, `web/e2e/`) cover signing in, guest imports, publishing, users and removal, each with a happy and an error path, against `web/e2e/fake-auth.ts` and `web/e2e/fake-api.ts`.
 
 ## Deployment
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { expireSession, gateSession } from "./gate";
+import { expireSession, gateSession, viewerFrom } from "./gate";
 import type { AppSession, SessionCheck } from "./manager";
 
 const session: AppSession = {
@@ -69,5 +69,15 @@ describe("expireSession", () => {
       deleteCookie: false,
       location: "/",
     });
+  });
+});
+
+describe("viewerFrom", () => {
+  it("treats a rejected token as a guest whose session ended", () => {
+    expect(viewerFrom({ status: "invalid" })).toEqual({ kind: "guest", sessionEnded: true });
+  });
+
+  it("doesn't treat an unreachable Auth Manager as a guest", () => {
+    expect(viewerFrom({ status: "unavailable" })).toEqual({ kind: "unavailable" });
   });
 });
