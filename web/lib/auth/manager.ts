@@ -7,6 +7,7 @@
  * No dependency on Next.js request APIs, so Server Actions and unit tests can
  * both use it.
  */
+import { AUTH_TIMEOUT_MS } from "../timeouts";
 
 /** The session as Auth Manager returns it, with the user's role in this app. */
 export type AppSession = {
@@ -14,6 +15,12 @@ export type AppSession = {
   session: { id: string; expiresAt: string };
   app: { id: string; slug: string; name: string; role: string; permissions: string[] } | null;
 };
+
+/**
+ * What Auth Manager says about a token. `invalid` means it rejected it, so the
+ * cookie can go. `unavailable` means we couldn't find out, so the cookie stays.
+ */
+export type SessionCheck = { status: "valid"; session: AppSession } | { status: "invalid" } | { status: "unavailable" };
 
 export type AuthErrorCode =
   | "invalid_credentials"
@@ -32,7 +39,7 @@ export interface AuthProvider {
   /** `token` is null while the email still has to be verified. */
   signUp(details: { name: string; email: string; password: string }): Promise<AuthResult<{ token: string | null }>>;
   signOut(token: string): Promise<void>;
-  getSession(token: string): Promise<AppSession | null>;
+  getSession(token: string): Promise<SessionCheck>;
   /** Auth Manager's hosted page for forgotten passwords. */
   forgotPasswordUrl(): string;
 }
@@ -45,6 +52,8 @@ export type AuthManagerConfig = {
   /** This app's public URL: where verification links come back to. */
   appUrl: string;
   fetch?: typeof fetch;
+  /** Per call. Defaults to `AUTH_TIMEOUT_MS`. */
+  timeoutMs?: number;
 };
 
 /** Plain wording for each failure, safe to show on the form. */
@@ -117,19 +126,27 @@ export class AuthManager implements AuthProvider {
     await this.post("/sign-out", {}, token);
   }
 
-  async getSession(token: string): Promise<AppSession | null> {
+  async getSession(token: string): Promise<SessionCheck> {
     let response: Response;
     try {
       response = await this.fetch(`${this.config.baseUrl}/api/auth/get-session`, {
         headers: this.headers(token),
         cache: "no-store",
+        signal: this.signal(),
       });
     } catch {
-      return null;
+      return { status: "unavailable" };
     }
-    if (!response.ok) return null;
-    const body = (await response.json().catch(() => null)) as AppSession | null;
-    return body?.user ? body : null;
+    if (response.status === 401) return { status: "invalid" };
+    if (!response.ok) return { status: "unavailable" };
+    let body: AppSession | null;
+    try {
+      body = (await response.json()) as AppSession | null;
+    } catch {
+      return { status: "unavailable" };
+    }
+    if (body === null) return { status: "invalid" };
+    return body.user ? { status: "valid", session: body } : { status: "unavailable" };
   }
 
   forgotPasswordUrl(): string {
@@ -143,10 +160,15 @@ export class AuthManager implements AuthProvider {
         headers: { ...this.headers(token), "content-type": "application/json" },
         body: JSON.stringify(body),
         cache: "no-store",
+        signal: this.signal(),
       });
     } catch {
       return new Response(null, { status: 503 });
     }
+  }
+
+  private signal(): AbortSignal {
+    return AbortSignal.timeout(this.config.timeoutMs ?? AUTH_TIMEOUT_MS);
   }
 
   private headers(token?: string): Record<string, string> {

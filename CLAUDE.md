@@ -18,7 +18,7 @@ Web UI to browse, categorize, import and install Claude agent skills. Next.js ap
 | Work | Skills |
 |------|--------|
 | Any task | `implement-task`, `work-unit-commits` |
-| UI in `web/` | `tiny-bucket-ui` (the look, patterns and wording this app follows), then `frontend-craft` → `interface-design` and `baseline-ui` |
+| UI in `web/` | `tiny-bucket-ui` (patterns and wording only; the look is Raycast-inspired, defined by the tokens and utilities in `web/app/globals.css`: dark and light, one red accent, squarish 4-8px corners, hairline borders, a subtle sheen, Inter and Geist Mono), then `frontend-craft` → `interface-design` and `baseline-ui` |
 | Next.js code | `web/AGENTS.md` and the bundled docs in `web/node_modules/next/dist/docs/` (Next 16, Cache Components on) |
 
 ## Structure

@@ -18,6 +18,15 @@ export type SkillQuery = {
 
 export type Facet = { name: string; count: number };
 
+/** What the import dialogs need to know about the skills already in the directory. */
+export type ExistingSkill = Pick<Skill, "name" | "category">;
+
+/** Names of the categories in use, alphabetical, to offer as suggestions. */
+export function usedCategories(skills: Pick<Skill, "category">[]): string[] {
+  const names = skills.map((skill) => skill.category.trim()).filter(Boolean);
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+}
+
 export function categoryOf(skill: Skill) {
   return skill.category || UNCATEGORIZED;
 }

@@ -10,23 +10,15 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-brand: var(--brand);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-scrim: var(--scrim);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -39,98 +31,182 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Squarish corners: 4px for small marks, 6px for controls, 8px at most for surfaces and overlays. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.5rem;
+  --radius-4xl: 0.375rem;
+  --tracking-label: 0.2px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Warm paper neutrals: surfaces are separated by fill and spacing, not lines. */
+/* Cool near-white. The same rules as the dark theme: hairline borders, a lit top edge, one red accent. */
 :root {
-  --background: oklch(0.985 0.002 75);
-  --foreground: oklch(0.2 0.006 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.006 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.006 60);
-  --primary: oklch(0.24 0.006 60);
-  --primary-foreground: oklch(0.985 0.002 75);
-  --secondary: oklch(0.955 0.003 75);
-  --secondary-foreground: oklch(0.24 0.006 60);
-  --muted: oklch(0.955 0.003 75);
-  --muted-foreground: oklch(0.52 0.008 60);
-  --accent: oklch(0.94 0.004 75);
-  --accent-foreground: oklch(0.24 0.006 60);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.2 0.006 60 / 8%);
-  --input: oklch(0.2 0.006 60 / 10%);
-  --ring: oklch(0.6 0.008 60);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f7f7f8;
+  --foreground: #18191b;
+  --card: #ffffff;
+  --card-foreground: #18191b;
+  --popover: #ffffff;
+  --popover-foreground: #18191b;
+  --primary: #2f3031;
+  --primary-foreground: #f4f4f5;
+  --secondary: #ececee;
+  --secondary-foreground: #18191b;
+  --muted: #eeeef0;
+  --muted-foreground: #5c5d61;
+  --accent: #e7e7ea;
+  --accent-foreground: #18191b;
+  /* Darker than the dark theme's #ff6363 and friends, so small text passes AA on light surfaces. */
+  --brand: #c22f35;
+  --destructive: #a51c23;
+  --info: #0a6699;
+  --success: #0d6e43;
+  --warning: #825300;
+  --border: rgb(7 8 10 / 9%);
+  --input: rgb(7 8 10 / 13%);
+  --field: #ffffff;
+  --ring: var(--brand);
+  --scrim: rgb(7 8 10 / 32%);
+  --highlight: rgb(255 255 255 / 80%);
+  --raised-highlight: rgb(255 255 255 / 12%);
+  --raised-shadow: rgb(7 8 10 / 18%);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%));
+  --overlay-shadow: inset 0 1px 0 0 var(--highlight), 0 0 0 1px rgb(7 8 10 / 9%), 0 4px 40px 8px rgb(7 8 10 / 12%);
 }
 
+/* Near-black, after raycast.com. */
 .dark {
-  --background: oklch(0.165 0.003 60);
-  --foreground: oklch(0.96 0.002 75);
-  --card: oklch(0.2 0.004 60);
-  --card-foreground: oklch(0.96 0.002 75);
-  --popover: oklch(0.22 0.004 60);
-  --popover-foreground: oklch(0.96 0.002 75);
-  --primary: oklch(0.93 0.002 75);
-  --primary-foreground: oklch(0.2 0.004 60);
-  --secondary: oklch(0.235 0.004 60);
-  --secondary-foreground: oklch(0.96 0.002 75);
-  --muted: oklch(0.215 0.004 60);
-  --muted-foreground: oklch(0.68 0.006 70);
-  --accent: oklch(0.26 0.004 60);
-  --accent-foreground: oklch(0.96 0.002 75);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.55 0.006 60);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #07080a;
+  --foreground: #e6e6e6;
+  --card: #0c0d0f;
+  --card-foreground: #e6e6e6;
+  --popover: #111214;
+  --popover-foreground: #e6e6e6;
+  --primary: #e6e6e6;
+  --primary-foreground: #2f3031;
+  --secondary: #1b1c1e;
+  --secondary-foreground: #e6e6e6;
+  --muted: #111214;
+  --muted-foreground: #9c9c9d;
+  --accent: #1b1c1e;
+  --accent-foreground: #f4f4f5;
+  --brand: #ff6363;
+  --destructive: #ff6363;
+  --info: #56c2ff;
+  --success: #59d499;
+  --warning: #ffc531;
+  --border: rgb(255 255 255 / 6%);
+  --input: rgb(255 255 255 / 9%);
+  --field: rgb(255 255 255 / 5%);
+  --scrim: rgb(0 0 0 / 64%);
+  --highlight: rgb(255 255 255 / 6%);
+  --raised-highlight: rgb(255 255 255 / 60%);
+  --raised-shadow: rgb(0 0 0 / 40%);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(255 255 255 / 0%));
+  --overlay-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 7%), 0 0 0 1px rgb(255 255 255 / 8%), 0 4px 40px 8px rgb(0 0 0 / 40%);
+}
+
+/* Shared looks. They sit in the components layer so that any utility on an element overrides them. */
+@layer components {
+  /*
+   * A card, row or panel. The hairline is an inset shadow, so it adds nothing to the box and
+   * skeletons keep their size. Set `--surface-line` to brighten it on hover.
+   */
+  .surface {
+    background-color: var(--card);
+    background-image: var(--sheen);
+    box-shadow:
+      inset 0 0 0 1px var(--surface-line, var(--border)),
+      inset 0 1px 0 0 var(--highlight);
+  }
+
+  /* A form control: faint fill, hairline border, lit top edge. */
+  .control {
+    background-color: var(--field);
+    border: 1px solid var(--input);
+    box-shadow: inset 0 1px 0 0 var(--highlight);
+  }
+
+  /* A button that sits proud of the page. */
+  .raised {
+    background-image: var(--sheen);
+    box-shadow:
+      inset 0 1px 0 0 var(--raised-highlight),
+      0 1px 2px 0 var(--raised-shadow);
+  }
+
+  /* Dialogs, menus, popovers and tooltips. `--tw-ease` times the enter and exit animations. */
+  .overlay-panel {
+    background-color: var(--popover);
+    background-image: var(--sheen);
+    color: var(--popover-foreground);
+    box-shadow: var(--overlay-shadow);
+    --tw-ease: var(--ease-out);
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
+    /* A faint wash of the accent behind the header. */
+    background-image: radial-gradient(
+      60rem 20rem at 50% -8rem,
+      color-mix(in srgb, var(--brand) 7%, transparent),
+      transparent
+    );
+    background-repeat: no-repeat;
   }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 28%, transparent);
   }
 }
 
-/* Rendered SKILL.md. Blocks are set apart by fills and spacing, never by lines. */
+/* Toasts. The extra class outranks the styles sonner injects. */
+.toaster .cn-toast.cn-toast {
+  background-image: var(--sheen);
+  border: 0;
+  box-shadow: var(--overlay-shadow);
+}
+.toaster .cn-toast [data-description] {
+  color: var(--muted-foreground);
+}
+.toaster .cn-toast.cn-toast [data-button] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  box-shadow: inset 0 1px 0 0 var(--raised-highlight);
+}
+.toaster .cn-toast[data-type="success"] [data-icon] {
+  color: var(--success);
+}
+.toaster .cn-toast[data-type="info"] [data-icon] {
+  color: var(--info);
+}
+.toaster .cn-toast[data-type="warning"] [data-icon] {
+  color: var(--warning);
+}
+.toaster .cn-toast[data-type="error"] [data-icon] {
+  color: var(--destructive);
+}
+
+/* Rendered SKILL.md. Blocks are set apart by quiet fills and hairlines. */
 .prose-catalog {
   color: var(--foreground);
   line-height: 1.65;
@@ -166,7 +242,7 @@
   transition: text-decoration-color 150ms ease-out;
 }
 .prose-catalog a:hover {
-  text-decoration-color: var(--foreground);
+  text-decoration-color: var(--brand);
 }
 .prose-catalog ul,
 .prose-catalog ol {
@@ -185,51 +261,54 @@
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: var(--muted);
-  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: var(--radius-sm);
   padding: 0.1em 0.4em;
 }
 .prose-catalog pre {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  background: var(--muted);
-  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    inset 0 1px 0 0 var(--highlight);
+  border-radius: var(--radius-xl);
   padding: 1rem 1.25rem;
   overflow-x: auto;
   line-height: 1.55;
 }
 .prose-catalog pre code {
   background: none;
+  box-shadow: none;
   padding: 0;
   font-size: inherit;
 }
 .prose-catalog table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 0.25rem;
+  border-spacing: 0;
   font-size: 0.875rem;
 }
 .prose-catalog th,
 .prose-catalog td {
-  background: var(--muted);
+  border-block-end: 1px solid var(--border);
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
 }
 .prose-catalog th {
+  background: var(--muted);
   font-weight: 600;
 }
-.prose-catalog tr > :first-child {
-  border-start-start-radius: var(--radius-xl);
-  border-end-start-radius: var(--radius-xl);
+.prose-catalog th:first-child {
+  border-start-start-radius: var(--radius-md);
 }
-.prose-catalog tr > :last-child {
-  border-start-end-radius: var(--radius-xl);
-  border-end-end-radius: var(--radius-xl);
+.prose-catalog th:last-child {
+  border-start-end-radius: var(--radius-md);
 }
 .prose-catalog blockquote {
-  background: var(--muted);
-  border-radius: var(--radius-2xl);
-  padding: 0.75rem 1rem;
+  border-inline-start: 2px solid var(--input);
+  padding: 0.25rem 1rem;
   color: var(--muted-foreground);
 }
 

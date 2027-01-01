@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 
 import { InstallSlip } from "@/components/install-slip";
+import { SuggestInput } from "@/components/skills/suggest-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,10 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
+import { validateOptionalSkillName } from "@/lib/skill-name";
+import { usedCategories, type ExistingSkill } from "@/lib/skills-query";
 
 /** The shared dialog shell. Its children mount when it opens, so each open starts with a fresh form. */
 export function ImportDialogFrame({
@@ -50,75 +52,99 @@ export function ImportHeader({ title, description }: { title: string; descriptio
   );
 }
 
-/** Name and category, plus the replace checkbox and error that follow a name conflict. */
+/** What to tell the user when the name they typed is already taken. */
+function takenNotice(existing: ExistingSkill, replaces: boolean) {
+  const where = existing.category ? ` in “${existing.category}”` : "";
+  if (!replaces) return `“${existing.name}” already exists${where}. Replace it, or choose another name.`;
+  const keeps = existing.category ? " It keeps its category unless you pick another." : "";
+  return `“${existing.name}” already exists${where}. Importing replaces its files.${keeps}`;
+}
+
+/**
+ * Name and category, each suggesting what already exists as you type. Typing the name of an existing skill
+ * says so right away: with `replaces` the import will overwrite it, without it a replace checkbox shows.
+ */
 export function ImportMetaFields({
+  skills,
   name,
   onNameChange,
   category,
   onCategoryChange,
-  categories,
-  conflict,
-  overwrite,
+  replaces = false,
+  conflict = false,
+  overwrite = false,
   onOverwriteChange,
-  error,
+  error = null,
   showName = true,
 }: {
+  /** The skills already in the directory. */
+  skills: ExistingSkill[];
   showName?: boolean;
   name: string;
   onNameChange: (name: string) => void;
   category: string;
   onCategoryChange: (category: string) => void;
-  categories: string[];
-  conflict: boolean;
-  overwrite: boolean;
-  onOverwriteChange: (overwrite: boolean) => void;
-  error: string | null;
+  /** The import overwrites a skill with the same name without asking again. */
+  replaces?: boolean;
+  /** The name is taken and the user has to confirm the replacement. */
+  conflict?: boolean;
+  overwrite?: boolean;
+  onOverwriteChange?: (overwrite: boolean) => void;
+  error?: string | null;
 }) {
   const id = useId();
+  const nameOptions = useMemo(() => skills.map((s) => ({ value: s.name, hint: s.category || undefined })), [skills]);
+  const categoryOptions = useMemo(() => usedCategories(skills).map((value) => ({ value })), [skills]);
+
+  const nameProblem = validateOptionalSkillName(name);
+  const existing = skills.find((s) => s.name === name.trim());
+  const needsConfirm = !replaces && (conflict || existing !== undefined);
+
   return (
     <div className="grid gap-3">
       {showName && (
-        <div className="grid">
+        <Field data-invalid={Boolean(nameProblem)}>
           <FieldLabel htmlFor={`${id}-name`} className="sr-only">
             Name, optional
           </FieldLabel>
-          <Input
+          <SuggestInput
             id={`${id}-name`}
             value={name}
-            onChange={(e) => onNameChange(e.target.value)}
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            onValueChange={onNameChange}
+            options={nameOptions}
             maxLength={64}
             placeholder="Name, taken from the skill if empty"
-            autoComplete="off"
-            spellCheck={false}
+            aria-invalid={Boolean(nameProblem)}
+            aria-describedby={`${id}-name-note`}
           />
-        </div>
+          <FieldError>{nameProblem}</FieldError>
+          <div id={`${id}-name-note`} aria-live="polite" className="empty:hidden">
+            {!nameProblem && existing && (
+              <p className="text-xs text-pretty text-warning">{takenNotice(existing, replaces)}</p>
+            )}
+          </div>
+        </Field>
       )}
-      <div className="grid">
+      <Field>
         <FieldLabel htmlFor={`${id}-category`} className="sr-only">
           Category
         </FieldLabel>
-        <Input
+        <SuggestInput
           id={`${id}-category`}
           value={category}
-          onChange={(e) => onCategoryChange(e.target.value)}
-          list={`${id}-categories`}
+          onValueChange={onCategoryChange}
+          options={categoryOptions}
           placeholder="Category"
-          autoComplete="off"
+          openOnFocus
         />
-        <datalist id={`${id}-categories`}>
-          {categories.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
-      </div>
-      {conflict && (
+      </Field>
+      {needsConfirm && onOverwriteChange && (
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={overwrite}
             onChange={(e) => onOverwriteChange(e.target.checked)}
-            className="size-4 accent-primary"
+            className="size-4 accent-brand"
           />
           Replace the existing skill
         </label>
@@ -128,37 +154,53 @@ export function ImportMetaFields({
   );
 }
 
-/** Shown after a successful import of one or more skills. */
-export function ImportDone({ skills, onAnother }: { skills: Skill[]; onAnother: () => void }) {
+const NO_NAMES: string[] = [];
+
+/** Shown after a successful import of one or more skills. `replaced` names the ones that overwrote an existing skill. */
+export function ImportDone({
+  skills,
+  replaced = NO_NAMES,
+  onAnother,
+}: {
+  skills: Skill[];
+  replaced?: string[];
+  onAnother: () => void;
+}) {
   const [only] = skills;
+  const replacedCount = skills.filter((s) => replaced.includes(s.name)).length;
+
+  const title =
+    skills.length === 1
+      ? `${replacedCount === 1 ? "Updated" : "Imported"} “${only.name}”`
+      : `${replacedCount === skills.length ? "Updated" : "Imported"} ${skills.length} skills`;
+
+  const description =
+    skills.length === 1
+      ? `${pluralize(only.fileCount, "file")} ${replacedCount === 1 ? "now replace the old ones" : "copied into your directory"}. Install it in a project with this command.`
+      : replacedCount === 0
+        ? "They are in your directory now, with the same category."
+        : `They are in your directory now. ${pluralize(replacedCount, "skill")} replaced the existing version.`;
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <DialogHeader>
-        <DialogTitle>
-          {skills.length === 1 ? `Imported “${only.name}”` : `Imported ${skills.length} skills`}
-        </DialogTitle>
-        <DialogDescription className="text-pretty">
-          {skills.length === 1
-            ? `${pluralize(only.fileCount, "file")} copied into your directory. Install it in a project with this command.`
-            : "They are in your directory now, with the same category."}
-        </DialogDescription>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription className="text-pretty">{description}</DialogDescription>
       </DialogHeader>
       {skills.length === 1 ? (
         <InstallSlip command={only.install.project} />
       ) : (
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {skills.map((skill) => (
-            <li
-              key={skill.name}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-2.5"
-            >
+            <li key={skill.name} className="surface flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
               <Link
                 href={`/skills/${skill.name}`}
-                className="truncate rounded-lg text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="truncate rounded-lg text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {skill.name}
               </Link>
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {replaced.includes(skill.name) ? "Updated · " : ""}
                 {pluralize(skill.fileCount, "file")}
               </span>
             </li>

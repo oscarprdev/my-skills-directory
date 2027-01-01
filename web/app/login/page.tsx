@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthPage } from "@/components/auth-form";
+import { RedirectSignedIn } from "@/components/redirect-signed-in";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { demoCredentials } from "@/lib/auth/demo";
@@ -16,6 +17,9 @@ export default function LoginPage() {
   const forgotPasswordUrl = createAuthManager().forgotPasswordUrl();
   return (
     <AuthPage title="Sign in" description="Use the account you share with the other apps.">
+      <Suspense fallback={null}>
+        <RedirectSignedIn />
+      </Suspense>
       <Suspense fallback={<LoginFormSkeleton forgotPasswordUrl={forgotPasswordUrl} />}>
         <LoginForm forgotPasswordUrl={forgotPasswordUrl} demo={demoCredentials() !== null} />
       </Suspense>

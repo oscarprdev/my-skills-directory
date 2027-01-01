@@ -57,8 +57,8 @@ export function FileTree({
             aria-current={selected === node.path ? "true" : undefined}
             style={{ paddingInlineStart: `${depth * 14 + 12}px` }}
             className={cn(
-              "flex w-full min-w-0 items-center gap-2.5 rounded-xl py-2 pe-3 text-start text-sm transition-colors outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              selected === node.path && "bg-muted",
+              "flex w-full min-w-0 items-center gap-2.5 rounded-xl py-2 pe-3 text-start text-sm transition-colors outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring",
+              selected === node.path && "bg-accent inset-shadow-[2px_0_0_0_var(--brand)]",
             )}
           >
             <HugeiconsIcon
@@ -98,7 +98,7 @@ export function FileTreeSkeleton() {
   return (
     <ul className="flex flex-col gap-0.5" aria-hidden>
       <li>
-        <div className="flex items-center gap-2.5 rounded-xl bg-muted py-2 ps-3 pe-3 text-sm">
+        <div className="flex items-center gap-2.5 rounded-xl bg-accent py-2 ps-3 pe-3 text-sm">
           <HugeiconsIcon icon={File01Icon} strokeWidth={1.5} className="size-4 shrink-0 text-muted-foreground" />
           <span className="truncate">SKILL.md</span>
           <Skeleton className="ms-auto h-2.5 w-8 shrink-0 bg-background/60" />
@@ -126,7 +126,7 @@ export function FileContentSkeleton({ path }: { path: string }) {
   return (
     <div aria-hidden>
       {path === "SKILL.md" && (
-        <div className="mb-8 flex flex-col gap-1.5 rounded-2xl bg-muted/60 p-5">
+        <div className="surface mb-8 flex flex-col gap-1.5 rounded-2xl p-5">
           <p className="text-xs text-muted-foreground">Frontmatter</p>
           <SkeletonLine className="w-48" />
           <div className="flex flex-col">
@@ -156,7 +156,7 @@ export function FileContentSkeleton({ path }: { path: string }) {
 export function FileContent({ path, content }: { path: string; content: string }) {
   if (!path.endsWith(".md")) {
     return (
-      <pre className="overflow-x-auto rounded-2xl bg-muted p-5 font-mono text-[0.8125rem] leading-relaxed">
+      <pre className="surface overflow-x-auto rounded-2xl p-5 font-mono text-[0.8125rem] leading-relaxed">
         {content}
       </pre>
     );
@@ -165,7 +165,7 @@ export function FileContent({ path, content }: { path: string; content: string }
   return (
     <div>
       {(name || description) && (
-        <div className="mb-8 flex flex-col gap-1.5 rounded-2xl bg-muted/60 p-5">
+        <div className="surface mb-8 flex flex-col gap-1.5 rounded-2xl p-5">
           <p className="text-xs text-muted-foreground">Frontmatter</p>
           {name && <p className="font-mono text-sm font-medium">{name}</p>}
           {description && <p className="text-sm text-pretty text-muted-foreground">{description}</p>}

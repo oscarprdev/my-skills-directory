@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { downstreamHeaders, upstreamHeaders, upstreamPath } from "./api-proxy";
+import { downstreamHeaders, upstreamHeaders, upstreamPath, upstreamSignal } from "./api-proxy";
+import { API_TIMEOUT_MS } from "./timeouts";
 
 describe("upstreamPath", () => {
   it("lets the skills, categories and imports endpoints through", () => {
@@ -45,5 +46,17 @@ describe("downstreamHeaders", () => {
     expect(headers.get("content-disposition")).toBe("attachment");
     expect(headers.get("cache-control")).toBe("no-store");
     expect(headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("upstreamSignal", () => {
+  it("bounds ordinary calls", () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    expect(upstreamSignal("/api/skills/a")).toBeInstanceOf(AbortSignal);
+    expect(timeout).toHaveBeenCalledWith(API_TIMEOUT_MS);
+  });
+
+  it.each(["/api/imports/upload", "/api/imports/github"])("lets %s take as long as it needs", (path) => {
+    expect(upstreamSignal(path)).toBeUndefined();
   });
 });

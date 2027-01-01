@@ -2,7 +2,7 @@
 
 import { FolderOpenIcon, GridViewIcon, ListViewIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CategoryInstall } from "@/components/skills/category-install";
 import { ImportMenu } from "@/components/skills/import-menu";
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import type { Category, Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
+import { isSearchShortcut } from "@/lib/search-shortcut";
 import {
   categoryFacets,
   filterSkills,
@@ -31,6 +32,21 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
   const [sort, setSort] = useState<SortKey>("name");
   const [grouped, setGrouped] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // On the document, so the shortcut works before anything on the page has focus.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select, [contenteditable='true']") !== null;
+      const dialogOpen = document.querySelector("[role='dialog'], [role='alertdialog']") !== null;
+      if (!searchRef.current || !isSearchShortcut(event, { typing, dialogOpen })) return;
+      event.preventDefault();
+      searchRef.current.focus();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const allCategories = useMemo(() => categoryFacets(skills), [skills]);
   const categoryNames = useMemo(
@@ -60,21 +76,13 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
         icon={FolderOpenIcon}
         title="No skills yet"
         description="Import a skill folder from your computer or from GitHub and it will show up here."
-        action={<ImportMenu categories={[]} variant="secondary" align="center" />}
+        action={<ImportMenu skills={[]} variant="secondary" align="center" />}
       />
     );
   }
 
   return (
-    <div
-      className="flex flex-col gap-10"
-      onKeyDown={(e) => {
-        if (e.key === "/" && !(e.target instanceof HTMLInputElement)) {
-          e.preventDefault();
-          searchRef.current?.focus();
-        }
-      }}
-    >
+    <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-60 flex-1">
@@ -128,6 +136,7 @@ export function SkillBrowser({ skills, categoryInstalls }: { skills: Skill[]; ca
                 variant={active ? "secondary" : "ghost"}
                 size="sm"
                 aria-pressed={active}
+                className="aria-pressed:border-brand/50"
                 onClick={() => toggleCategory(cat.name)}
               >
                 {cat.name}

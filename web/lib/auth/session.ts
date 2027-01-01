@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "./cookie";
+import { gateSession, type SessionState } from "./gate";
 import { createAuthManager, type AppSession } from "./manager";
 
 /*
@@ -13,17 +14,21 @@ import { createAuthManager, type AppSession } from "./manager";
  * asked who it belongs to once per request.
  */
 
-export const getSession = cache(async (): Promise<AppSession | null> => {
+export const getSession = cache(async (): Promise<SessionState> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return null;
+  if (!token) return { status: "anonymous" };
   return createAuthManager().getSession(token);
 });
 
-/** Sends signed-out visitors to the login page, remembering where they were. */
-export async function requireSession(next = "/"): Promise<AppSession> {
-  const session = await getSession();
-  if (!session) redirect(next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`);
-  return session;
+/**
+ * Sends signed-out visitors to the login page, remembering where they were.
+ * Returns null when Auth Manager can't say who this is: the page must then show
+ * `<SessionUnavailable />` and no data.
+ */
+export async function requireSession(next = "/"): Promise<AppSession | null> {
+  const gate = gateSession(await getSession(), next);
+  if (gate.kind === "redirect") redirect(gate.to);
+  return gate.kind === "allow" ? gate.session : null;
 }
 
 export async function startSession(token: string): Promise<void> {

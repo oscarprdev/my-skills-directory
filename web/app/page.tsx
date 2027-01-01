@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
-import { ImportMenu } from "@/components/skills/import-menu";
+import { SessionUnavailable } from "@/components/session-unavailable";
+import { PendingImportMenu } from "@/components/skills/pending-import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { ApiError } from "@/lib/api";
-import { serverApi } from "@/lib/api-server";
-import { requireSession } from "@/lib/auth/session";
-import { categoryFacets, UNCATEGORIZED } from "@/lib/skills-query";
+import { listSkills, serverApi } from "@/lib/api-server";
+import { getSession, requireSession } from "@/lib/auth/session";
 
 export default function Home() {
   return (
@@ -20,9 +20,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Suspense fallback={<ImportMenu categories={[]} />}>
-            <ImportAction />
-          </Suspense>
+          <PendingImportMenu skills={importSuggestions()} />
         </div>
       </div>
       <Suspense fallback={<SkillBrowserSkeleton />}>
@@ -32,20 +30,20 @@ export default function Home() {
   );
 }
 
-/** The import button, with existing categories offered as suggestions. */
-async function ImportAction() {
-  await requireSession();
-  const skills = await serverApi.listSkills().catch(() => []);
-  const categories = categoryFacets(skills)
-    .map((c) => c.name)
-    .filter((c) => c !== UNCATEGORIZED);
-  return <ImportMenu categories={categories} />;
+/**
+ * The existing skills, for the import dialogs to suggest names and spot replacements. Not awaited by
+ * the page, and empty without a verified session: `Skills` is what redirects.
+ */
+async function importSuggestions() {
+  if ((await getSession()).status !== "valid") return [];
+  const skills = await listSkills().catch(() => []);
+  return skills.map(({ name, category }) => ({ name, category }));
 }
 
 async function Skills() {
-  await requireSession();
+  if (!(await requireSession())) return <SessionUnavailable />;
   const [result, categoryInstalls] = await Promise.all([
-    serverApi.listSkills().then(
+    listSkills().then(
       (skills) => ({ skills, error: null }),
       (err: unknown) => ({
         skills: null,

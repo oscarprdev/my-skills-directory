@@ -53,7 +53,7 @@ export function AuthPage({
 }) {
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-16">
-      <div className="flex w-full max-w-sm flex-col gap-8">
+      <div className="surface flex w-full max-w-sm flex-col gap-8 rounded-xl p-6 sm:p-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold text-balance">{title}</h1>
           <p className="text-sm text-pretty text-muted-foreground">{description}</p>

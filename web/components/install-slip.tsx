@@ -20,11 +20,8 @@ export function InstallSlip({
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       {label && <p className="px-1 text-xs text-muted-foreground">{label}</p>}
-      <div className={cn("flex gap-1 rounded-3xl bg-muted py-1.5 ps-4 pe-1.5", wrap ? "items-start" : "items-center")}>
-        <span
-          className={cn("font-mono text-xs text-muted-foreground select-none", wrap && "py-2 leading-4")}
-          aria-hidden
-        >
+      <div className={cn("surface flex gap-1 rounded-3xl py-1.5 ps-4 pe-1.5", wrap ? "items-start" : "items-center")}>
+        <span className={cn("font-mono text-xs text-brand select-none", wrap && "py-2 leading-4")} aria-hidden>
           $
         </span>
         <code

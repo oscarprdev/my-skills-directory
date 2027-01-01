@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, null);
-  const error = state && "error" in state ? state.error : undefined;
+  const failed = state && "error" in state ? state : undefined;
+  const error = failed?.error;
 
   if (state && "sent" in state) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-pretty">
+        <p className="surface rounded-2xl px-4 py-3 text-sm text-pretty">
           Check your email. Click the link we sent you to verify your address, then sign in.
         </p>
         <Button variant="secondary" size="lg" render={<Link href="/login" />}>
@@ -26,8 +27,16 @@ export function SignUpForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      <AuthField id="name" label="Name" autoComplete="name" autoFocus />
-      <AuthField id="email" label="Email" type="email" autoComplete="email" invalid={Boolean(error)} />
+      {/* React resets the form after each attempt; what was typed comes back from the action. */}
+      <AuthField id="name" label="Name" autoComplete="name" autoFocus defaultValue={failed?.name ?? ""} />
+      <AuthField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        defaultValue={failed?.email ?? ""}
+        invalid={Boolean(error)}
+      />
       <AuthField
         id="password"
         label="Password"
@@ -43,7 +52,7 @@ export function SignUpForm() {
         Already have one?{" "}
         <Link
           href="/login"
-          className="rounded-lg text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-lg text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Sign in
         </Link>
