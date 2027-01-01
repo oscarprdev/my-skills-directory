@@ -1,5 +1,7 @@
 // Turns what the user picked or dropped into skills to upload. A skill is a folder with a SKILL.md at its top.
 
+import { defaultSkillName } from "@/lib/skill-name";
+
 // Mirrors the API limits so a bad pick fails here, before any upload starts.
 export const MAX_FILES = 200;
 export const MAX_FILE_BYTES = 2 << 20;
@@ -22,6 +24,9 @@ export type PickedSkill = {
   bytes: number;
   problem: string | null;
 };
+
+/** A skill plus the name the API will give it when the user types none. */
+export type NamedSkill = PickedSkill & { defaultName: string };
 
 function isIgnored(path: string) {
   const parts = path.split("/");
@@ -60,6 +65,20 @@ export function groupSkills(all: PickedFile[]): PickedSkill[] {
     const bytes = own.reduce((sum, f) => sum + f.file.size, 0);
     return { id: root, folder, files: own, bytes, problem: problemOf(own, bytes) };
   });
+}
+
+// The header sits at the top of SKILL.md, so there is no need to read more than this.
+const HEADER_BYTES = 8192;
+
+/** Reads each skill's SKILL.md to learn its name, so the upload can tell which skills replace existing ones. */
+export function withDefaultNames(skills: PickedSkill[]): Promise<NamedSkill[]> {
+  return Promise.all(
+    skills.map(async (skill) => {
+      const skillFile = skill.files.find((f) => f.path === `${skill.folder}/SKILL.md`);
+      const text = skillFile ? await skillFile.file.slice(0, HEADER_BYTES).text() : "";
+      return { ...skill, defaultName: defaultSkillName(text, skill.folder) };
+    }),
+  );
 }
 
 /** Reads the folders dropped on the page. Unlike the folder picker, this never makes the browser ask to confirm. */
