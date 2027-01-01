@@ -57,15 +57,25 @@ export function useOnReturn(onReturn: () => void) {
 
     // Effects run again when a hidden route is shown. A route Next no longer kept mounts anew, but Back
     // and Forward give it cached data however old. Any other first mount has nothing to refresh.
-    if (wasHidden.current || Date.now() - traversedAt < ONE_RETURN_MS) {
+    console.warn(`DIAG effect hidden=${wasHidden.current} age=${Date.now() - traversedAt}`);
+    let later: ReturnType<typeof setTimeout> | undefined;
+    if (wasHidden.current) {
       wasHidden.current = false;
       lastRef.current = 0;
       back();
+    } else if (Date.now() - traversedAt < ONE_RETURN_MS) {
+      // After the commit that restores the page, not inside it.
+      later = setTimeout(() => {
+        console.warn("DIAG deferred back");
+        lastRef.current = 0;
+        back();
+      });
     }
     window.addEventListener("pageshow", onPageShow);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       wasHidden.current = true;
+      clearTimeout(later);
       window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
