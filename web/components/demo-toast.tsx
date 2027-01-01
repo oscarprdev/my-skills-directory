@@ -16,11 +16,15 @@ export function DemoToast({ next = "" }: { next?: string }) {
       duration: Infinity,
       action: {
         label: "Try demo",
-        onClick: () =>
+        onClick: (event) => {
+          // Sonner closes the toast on click; keep it open to show the sign-in is running.
+          event.preventDefault();
+          toast.loading("Opening the demo…", { id: TOAST_ID, description: null, action: null, duration: Infinity });
           startTransition(async () => {
             const result = await loginAsDemo(next);
-            if (result?.error) toast.error(result.error);
-          }),
+            if (result?.error) toast.error(result.error, { id: TOAST_ID, duration: 6000 });
+          });
+        },
       },
     });
     return () => {
