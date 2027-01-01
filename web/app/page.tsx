@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { PendingImportMenu, type ImportDestination } from "@/components/skills/pending-import-menu";
 import { SkillBrowser, type AccountSource, type PublishedSource } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
@@ -12,6 +13,7 @@ import { PUBLISHED_PAGE_SIZE } from "@/lib/published-pages";
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
+      <RefreshOnReturn />
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-3xl font-semibold text-balance">Skills</h1>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { PublishedSkillView } from "@/components/skills/published-skill-detail";
 import { SkillDetailSkeleton } from "@/components/skills/skill-detail-skeleton";
@@ -58,7 +59,7 @@ async function PublishedSkillLoader({ params }: { params: Props["params"] }) {
   const summary = [categoryOf(skill), pluralize(skill.fileCount, "file"), `Published ${formatDate(skill.publishedAt)}`];
 
   return (
-    <>
+    <RefreshOnReturn fallback={<PublishedSkillSkeleton />}>
       <header className="flex flex-col gap-6">
         <Crumbs
           author={
@@ -88,8 +89,9 @@ async function PublishedSkillLoader({ params }: { params: Props["params"] }) {
           </p>
         )}
       </header>
-      <PublishedSkillView skill={skill} own={own} />
-    </>
+      {/* A new publication drops the files already read. */}
+      <PublishedSkillView key={skill.publishedAt} skill={skill} own={own} />
+    </RefreshOnReturn>
   );
 }
 

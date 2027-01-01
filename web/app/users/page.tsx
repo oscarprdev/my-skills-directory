@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SKILL_GRID } from "@/components/skills/layout";
 import { StateMessage } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export const metadata: Metadata = { title: "Users" };
 export default function UsersPage({ searchParams }: PageProps<"/users">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
+      <RefreshOnReturn />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold text-balance">Users</h1>
         <p className="text-sm text-pretty text-muted-foreground">People who published skills.</p>

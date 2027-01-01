@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { SKILL_GRID } from "@/components/skills/layout";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
@@ -27,6 +28,7 @@ import { isUserId, shortId } from "@/lib/users";
 export default function UserPage({ params }: PageProps<"/users/[userId]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
+      <RefreshOnReturn />
       <Suspense fallback={<ProfileSkeleton />}>
         <Profile params={params} />
       </Suspense>

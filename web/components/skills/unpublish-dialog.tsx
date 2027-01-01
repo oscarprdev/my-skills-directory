@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { browserApi } from "@/lib/api";
+import { reloadAfterRemoval } from "@/lib/removal";
 
 type Props = {
   name: string;
@@ -28,9 +29,12 @@ export function UnpublishDialog({ name, open, onOpenChange }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Stays busy until the page goes away.
+  const [removed, setRemoved] = useState(false);
+  const busy = pending || removed;
 
   function handleOpenChange(next: boolean) {
-    if (pending) return;
+    if (busy) return;
     setError(null);
     onOpenChange(next);
   }
@@ -40,13 +44,14 @@ export function UnpublishDialog({ name, open, onOpenChange }: Props) {
     startTransition(async () => {
       try {
         await browserApi.unpublish(name);
-        startTransition(() => {
-          onOpenChange(false);
-          router.refresh();
-        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Couldn't unpublish the skill. Try again.");
+        // It may have been removed all the same: show what is there now.
+        router.refresh();
+        return;
       }
+      setRemoved(true);
+      reloadAfterRemoval(name);
     });
   }
 
@@ -65,11 +70,11 @@ export function UnpublishDialog({ name, open, onOpenChange }: Props) {
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel variant="ghost" disabled={pending}>
+          <AlertDialogCancel variant="ghost" disabled={busy}>
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={pending} onClick={confirm}>
-            {pending && <Spinner data-icon="inline-start" />}
+          <AlertDialogAction variant="destructive" disabled={busy} onClick={confirm}>
+            {busy && <Spinner data-icon="inline-start" />}
             Unpublish
           </AlertDialogAction>
         </AlertDialogFooter>
