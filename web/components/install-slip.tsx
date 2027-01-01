@@ -1,4 +1,6 @@
 import { CopyButton } from "@/components/copy-button";
+import { StaleLink } from "@/components/skills/stale-link";
+import type { FreshLinks } from "@/components/skills/use-fresh-links";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -11,12 +13,16 @@ export function InstallSlip({
   label,
   wrap = false,
   className,
+  links,
 }: {
   command: string;
   label?: string;
   wrap?: boolean;
   className?: string;
+  /** For a signed link: the command is not offered once it stops working. */
+  links?: FreshLinks;
 }) {
+  const stale = links && links.status !== "fresh" ? links : null;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       {label && <p className="px-1 text-xs text-muted-foreground">{label}</p>}
@@ -24,16 +30,22 @@ export function InstallSlip({
         <span className={cn("font-mono text-xs text-brand select-none", wrap && "py-2 leading-4")} aria-hidden>
           $
         </span>
-        <code
-          className={cn(
-            "min-w-0 flex-1 font-mono text-xs",
-            wrap ? "py-2 leading-4 break-all whitespace-pre-wrap" : "truncate",
-          )}
-          title={wrap ? undefined : command}
-        >
-          {command}
-        </code>
-        <CopyButton value={command} label="Copy install command" />
+        {stale ? (
+          <span className="flex min-h-8 min-w-0 flex-1 items-center">
+            <StaleLink links={stale} />
+          </span>
+        ) : (
+          <code
+            className={cn(
+              "min-w-0 flex-1 font-mono text-xs",
+              wrap ? "py-2 leading-4 break-all whitespace-pre-wrap" : "truncate",
+            )}
+            title={wrap ? undefined : command}
+          >
+            {command}
+          </code>
+        )}
+        <CopyButton value={command} label="Copy install command" disabled={stale !== null} />
       </div>
     </div>
   );

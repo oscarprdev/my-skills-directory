@@ -5,6 +5,7 @@ import { useId, useMemo, type ReactNode } from "react";
 
 import { InstallSlip } from "@/components/install-slip";
 import { SuggestInput } from "@/components/skills/suggest-input";
+import { useFreshLinks } from "@/components/skills/use-fresh-links";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -167,6 +168,8 @@ export function ImportDone({
   onAnother: () => void;
 }) {
   const [only] = skills;
+  // These links live in the dialog's state, which a refresh doesn't update.
+  const links = useFreshLinks(only.installExpiresAt);
   const replacedCount = skills.filter((s) => replaced.includes(s.name)).length;
 
   const title =
@@ -193,7 +196,23 @@ export function ImportDone({
         <DialogDescription className="text-pretty">{description}</DialogDescription>
       </DialogHeader>
       {skills.length === 1 ? (
-        only.install && <InstallSlip command={only.install.project} />
+        only.install &&
+        (links.status === "fresh" ? (
+          <div className="flex flex-col gap-1.5">
+            <InstallSlip command={only.install.project} />
+            <p className="px-1 text-xs text-pretty text-muted-foreground">
+              This link works for 1 hour. Publish the skill to get a permanent one.
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-pretty text-muted-foreground">
+            This link expired.{" "}
+            <Link href={only.href} className="underline underline-offset-4 hover:text-foreground">
+              Open the skill to get a new one
+            </Link>
+            .
+          </p>
+        ))
       ) : (
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto overscroll-contain">
           {skills.map((skill) => (

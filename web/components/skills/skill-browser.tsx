@@ -14,6 +14,8 @@ import { LoadMore } from "@/components/skills/load-more";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
 import { SkillCard } from "@/components/skills/skill-card";
 import { SortSelect } from "@/components/skills/sort-select";
+import { StaleLink } from "@/components/skills/stale-link";
+import { useFreshLinks, type FreshLinks } from "@/components/skills/use-fresh-links";
 import { usePublishedPages } from "@/components/skills/use-published-pages";
 import { StateMessage } from "@/components/state-message";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import type { Category, Page, PublishedSkill, Skill } from "@/lib/api";
 import { pluralize } from "@/lib/format";
+import { earliestExpiry } from "@/lib/install-links";
 import { useLocalSkills } from "@/lib/local-skills/use-local-skills";
 import { isSearchShortcut } from "@/lib/search-shortcut";
 import { entryKey, type SkillEntry } from "@/lib/skill-entry";
@@ -76,6 +79,10 @@ export function SkillBrowser({
   const pages = usePublishedPages(published.status === "ready" ? published.page : null, {
     excludeAuthor: published.status === "ready" ? published.excludeAuthor : undefined,
   });
+
+  const links = useFreshLinks(
+    earliestExpiry(account.status === "ready" ? [...account.skills, ...categoryInstalls] : []),
+  );
 
   // On the document, so the shortcut works before anything on the page has focus.
   useEffect(() => {
@@ -145,6 +152,11 @@ export function SkillBrowser({
         >
           Your session ended. Sign in to see the skills in your account.
         </Notice>
+      )}
+      {links.status !== "fresh" && (
+        <div className="surface flex rounded-2xl p-4">
+          <StaleLink links={links} />
+        </div>
       )}
       {account.status === "unavailable" && (
         <Notice action={<RetryButton />}>
@@ -284,7 +296,7 @@ export function SkillBrowser({
           )}
           {!grouped && selected.length === 1 && results.some((entry) => entry.source === "account") && (
             <div className="ms-auto">
-              <AccountInstall category={installs.get(selected[0])} />
+              <AccountInstall category={installs.get(selected[0])} links={links} />
             </div>
           )}
         </div>
@@ -325,14 +337,19 @@ export function SkillBrowser({
                   <span className="font-normal text-muted-foreground tabular-nums"> · {group.entries.length}</span>
                 </h2>
                 {group.entries.some((entry) => entry.source === "account") && (
-                  <AccountInstall category={installs.get(group.category)} />
+                  <AccountInstall category={installs.get(group.category)} links={links} />
                 )}
               </div>
             )}
             <ul className={SKILL_GRID}>
               {group.entries.map((entry) => (
                 <li key={entryKey(entry)}>
-                  <SkillCard entry={entry} categories={categoryNames} showCategory={!grouped} />
+                  <SkillCard
+                    entry={entry}
+                    categories={categoryNames}
+                    showCategory={!grouped}
+                    linkStatus={links.status}
+                  />
                 </li>
               ))}
             </ul>
@@ -353,8 +370,10 @@ function chooseSource(next: SourceFilter) {
 }
 
 /** Installs the account's skills of a category: other users' skills are installed one by one. */
-function AccountInstall({ category }: { category: Category | undefined }) {
-  return category ? <CategoryInstall category={category} label={`Install your ${category.count}`} /> : null;
+function AccountInstall({ category, links }: { category: Category | undefined; links: FreshLinks }) {
+  return category ? (
+    <CategoryInstall category={category} label={`Install your ${category.count}`} links={links} />
+  ) : null;
 }
 
 function Pill({

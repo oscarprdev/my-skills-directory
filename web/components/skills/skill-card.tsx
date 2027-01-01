@@ -5,6 +5,7 @@ import { CopyButton } from "@/components/copy-button";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { DeleteLocalSkillButton } from "@/components/skills/local-skill-actions";
 import { SkillActions } from "@/components/skills/skill-actions";
+import type { FreshLinks } from "@/components/skills/use-fresh-links";
 import { AuthorChip } from "@/components/users/author-chip";
 import { pluralize } from "@/lib/format";
 import { entryHref, type SkillEntry } from "@/lib/skill-entry";
@@ -28,6 +29,7 @@ export function SkillCard({
   showCategory = false,
   showAuthor = true,
   footer,
+  linkStatus = "fresh",
 }: {
   entry: SkillEntry;
   /** For the category suggestions of an account skill's edit dialog. */
@@ -36,6 +38,8 @@ export function SkillCard({
   showAuthor?: boolean;
   /** Extra tags or actions under the description. */
   footer?: ReactNode;
+  /** Whether the signed link of an account skill still works. */
+  linkStatus?: FreshLinks["status"];
 }) {
   const { skill } = entry;
   const caption = [
@@ -83,6 +87,7 @@ export function SkillCard({
             value={entry.skill.install.project}
             label={`Copy install command for ${skill.name}`}
             variant="secondary"
+            disabled={linkStatus !== "fresh"}
           />
           <SkillActions skill={entry.skill} categories={categories} />
         </CardCorner>

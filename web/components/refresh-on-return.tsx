@@ -6,6 +6,24 @@ import { useCallback, useLayoutEffect, useRef, useTransition, type ReactNode } f
 /** Several of these events can announce one return. */
 const ONE_RETURN_MS = 1000;
 
+let refreshStartedAt = 0;
+
+/** Whether something else on the page asked for its data a moment ago. */
+export function refreshJustStarted(now: number): boolean {
+  return now - refreshStartedAt < ONE_RETURN_MS;
+}
+
+/** `router.refresh()` in a transition, so the caller knows when the new data is in. */
+export function useRouteRefresh(): [pending: boolean, refresh: () => void] {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const refresh = useCallback(() => {
+    refreshStartedAt = Date.now();
+    startTransition(() => router.refresh());
+  }, [router]);
+  return [pending, refresh];
+}
+
 /**
  * Calls `onReturn` when someone comes back to this page: a route Next kept hidden is shown again, the
  * browser restores it from its back/forward cache, or the tab becomes visible. Keep `onReturn` stable.
@@ -51,9 +69,8 @@ export function useOnReturn(onReturn: () => void) {
  * Without one, the page refreshes in place and keeps its scroll position.
  */
 export function RefreshOnReturn({ children, fallback }: { children?: ReactNode; fallback?: ReactNode }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  useOnReturn(useCallback(() => startTransition(() => router.refresh()), [router]));
+  const [pending, refresh] = useRouteRefresh();
+  useOnReturn(refresh);
 
   if (!fallback) return children ?? null;
   return (

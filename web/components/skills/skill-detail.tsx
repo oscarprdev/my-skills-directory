@@ -7,6 +7,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { FileContent, FileContentSkeleton, FileTree, RawContent, useFileContents } from "@/components/file-viewer";
 import { InstallSlip } from "@/components/install-slip";
 import { DETAIL_GRID } from "@/components/skills/layout";
+import { useFreshLinks, type FreshLinks } from "@/components/skills/use-fresh-links";
 import { Button } from "@/components/ui/button";
 import { browserApi, type InstallCommands, type SkillDetail, type SkillFile } from "@/lib/api";
 
@@ -85,25 +86,50 @@ export function SkillFileBrowser({
   );
 }
 
-/** The commands that install a skill, and its tarball. */
-export function InstallSection({ install, archiveUrl }: { install: InstallCommands; archiveUrl: string }) {
+const downloadLabel = (
+  <>
+    <HugeiconsIcon icon={Download01Icon} strokeWidth={2} data-icon="inline-start" />
+    Download .tar.gz
+  </>
+);
+
+/** The commands that install a skill, and its tarball. `links` is for signed ones, which expire. */
+export function InstallSection({
+  install,
+  archiveUrl,
+  links,
+  note,
+}: {
+  install: InstallCommands;
+  archiveUrl: string;
+  links?: FreshLinks;
+  note?: string;
+}) {
+  const stale = links !== undefined && links.status !== "fresh";
   return (
     <section aria-labelledby="install-heading" className="flex flex-col gap-4">
       <h2 id="install-heading" className="text-sm font-medium">
         Install
       </h2>
       <div className="flex flex-col gap-3">
-        <InstallSlip label="This project · .claude/skills" command={install.project} wrap />
-        <InstallSlip label="All projects · ~/.claude/skills" command={install.global} wrap />
+        <InstallSlip label="This project · .claude/skills" command={install.project} links={links} wrap />
+        <InstallSlip label="All projects · ~/.claude/skills" command={install.global} links={links} wrap />
       </div>
+      {note && <p className="text-xs text-pretty text-muted-foreground">{note}</p>}
       <p className="text-xs text-pretty text-muted-foreground">
         Add <code className="font-mono">-s -- --dir path</code> to install elsewhere, or{" "}
         <code className="font-mono">--force</code> to replace an existing copy.
       </p>
-      <Button variant="secondary" className="self-start" render={<a href={archiveUrl} download />}>
-        <HugeiconsIcon icon={Download01Icon} strokeWidth={2} data-icon="inline-start" />
-        Download .tar.gz
-      </Button>
+      {stale ? (
+        // A link that stopped working is not a link any more.
+        <Button variant="secondary" className="self-start" disabled>
+          {downloadLabel}
+        </Button>
+      ) : (
+        <Button variant="secondary" className="self-start" render={<a href={archiveUrl} download />}>
+          {downloadLabel}
+        </Button>
+      )}
     </section>
   );
 }
@@ -116,10 +142,20 @@ export function skillMarkdown({ name, description, body }: { name: string; descr
 /** A private skill: its install commands and files. */
 export function SkillDetailView({ skill }: { skill: SkillDetail }) {
   const load = useCallback((path: string) => browserApi.getSkillFile(skill.name, path), [skill.name]);
+  const links = useFreshLinks(skill.installExpiresAt);
 
   return (
     <SkillFileBrowser files={skill.files} load={load} skillMd={skillMarkdown(skill)}>
-      <InstallSection install={skill.install} archiveUrl={skill.archiveUrl} />
+      <InstallSection
+        install={skill.install}
+        archiveUrl={skill.archiveUrl}
+        links={links}
+        note={
+          skill.publication
+            ? "This link works for 1 hour. The public page has a permanent one."
+            : "This link works for 1 hour. Publish the skill to get a permanent one."
+        }
+      />
     </SkillFileBrowser>
   );
 }
