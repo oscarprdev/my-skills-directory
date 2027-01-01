@@ -1,6 +1,6 @@
-// Typed client for the Go API. The API only answers signed-in callers, and the token sits in an HttpOnly
-// cookie, so every call carries it through a transport: the server adds it itself (`api-server.ts`) and
-// the browser goes through the app's own `/backend/*` route, which adds it.
+// Typed client for the Go API. Published skills and users are public; everything else needs the session
+// token, which sits in an HttpOnly cookie. Every call goes through a transport: the server talks to the API
+// itself (`api-server.ts`) and the browser goes through the app's own `/backend/*` route, which adds the token.
 
 import type { PickedFile } from "@/lib/skill-folders";
 
@@ -9,6 +9,12 @@ export type InstallCommands = {
   global: string;
 };
 
+export type Publication = {
+  publishedAt: string;
+  warningCount: number;
+};
+
+/** A private skill of the signed-in user. Its install links are signed and expire. */
 export type Skill = {
   name: string;
   description: string;
@@ -16,8 +22,12 @@ export type Skill = {
   fileCount: number;
   updatedAt: string;
   install: InstallCommands;
-  /** Public link to the skill's tarball. */
+  /** Signed link to the skill's tarball. */
   archiveUrl: string;
+  /** When `install` and `archiveUrl` stop working. */
+  installExpiresAt: string;
+  /** Null when you have not published the skill. */
+  publication: Publication | null;
 };
 
 export type SkillFile = {
@@ -26,8 +36,11 @@ export type SkillFile = {
 };
 
 export type SkillDetail = Skill & {
+  /** SKILL.md without its frontmatter. */
   body: string;
   files: SkillFile[];
+  /** False when not published. */
+  hasUnpublishedChanges: boolean;
 };
 
 export type Suggestion = {
@@ -40,15 +53,96 @@ export type Category = {
   count: number;
   skills: string[];
   install: InstallCommands;
+  installExpiresAt: string;
 };
+
+export type Author = { id: string; displayName: string };
+
+export type Finding = {
+  /** New rules may appear: treat an unknown one like any other. */
+  rule: string;
+  severity: "block" | "warn";
+  /** Path in the skill, "" when it concerns the whole skill. */
+  file: string;
+  /** 1-based, 0 when it concerns the whole file. */
+  line: number;
+  message: string;
+  excerpt: string;
+};
+
+export type CheckReport = {
+  ok: boolean;
+  /** Send it back to publish; "" when `ok` is false. */
+  revision: string;
+  findings: Finding[];
+  truncated: boolean;
+};
+
+/** A skill anyone published. It is identified by `author.id` and `name` together. */
+export type PublishedSkill = {
+  name: string;
+  description: string;
+  category: string;
+  fileCount: number;
+  /** Same value as `publishedAt`, so it can be used like a `Skill`. */
+  updatedAt: string;
+  publishedAt: string;
+  author: Author;
+  warningCount: number;
+  /** Public links: they never expire. */
+  install: InstallCommands;
+  archiveUrl: string;
+};
+
+export type PublishedSkillDetail = PublishedSkill & {
+  body: string;
+  files: SkillFile[];
+  warnings: Finding[];
+};
+
+export type PublicUser = {
+  id: string;
+  /** Not unique. */
+  displayName: string;
+  publishedCount: number;
+  lastPublishedAt: string;
+};
+
+export type Page<T> = { items: T[]; total: number; limit: number; offset: number };
+
+export type PageQuery = { q?: string; limit?: number; offset?: number };
+
+export type PublishedQuery = PageQuery & { author?: string; excludeAuthor?: string; category?: string };
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Machine code, on the errors that have one. */
+    public code?: string,
+    /** Why a publish was refused. */
+    public report?: CheckReport,
   ) {
     super(message);
   }
+}
+
+type ErrorBody = { error?: string; code?: unknown; report?: Partial<CheckReport> } | null;
+
+function toApiError(status: number, body: ErrorBody, fallback: string): ApiError {
+  const code = typeof body?.code === "string" ? body.code : undefined;
+  const report = Array.isArray(body?.report?.findings) ? (body.report as CheckReport) : undefined;
+  return new ApiError(status, body?.error ?? fallback, code, report);
+}
+
+/** "?a=1&b=2", leaving out what is empty. An offset of 0 is the API's default anyway. */
+function queryString(query: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
 }
 
 /** How a call reaches the API. One implementation per place the code runs. */
@@ -84,8 +178,7 @@ export class ApiClient {
       throw new ApiError(0, "Can't reach the API. Check that it's running and try again.");
     }
     if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      throw new ApiError(res.status, body?.error ?? res.statusText);
+      throw toApiError(res.status, (await res.json().catch(() => null)) as ErrorBody, res.statusText);
     }
     if (res.status === 204) return undefined as T;
     const type = res.headers.get("Content-Type") ?? "";
@@ -115,6 +208,27 @@ export class ApiClient {
     return this.request<Skill>("/api/imports/upload", { method: "POST", body: form });
   };
   listCategories = () => this.request<Category[]>("/api/categories");
+
+  listPublished = (query: PublishedQuery = {}) =>
+    this.request<Page<PublishedSkill>>(`/api/published${queryString(query)}`);
+  listUsers = (query: PageQuery = {}) => this.request<Page<PublicUser>>(`/api/users${queryString(query)}`);
+  getUser = (id: string) => this.request<PublicUser>(`/api/users/${enc(id)}`);
+  getPublishedSkill = (id: string, name: string) =>
+    this.request<PublishedSkillDetail>(`/api/users/${enc(id)}/skills/${enc(name)}`);
+  getPublishedFile = (id: string, name: string, path: string) =>
+    this.request<string>(`/api/users/${enc(id)}/skills/${enc(name)}/files/${encPath(path)}`);
+
+  /** A dry run that changes nothing. It answers 200 also when publishing is blocked. */
+  checkPublish = (name: string) =>
+    this.request<CheckReport>(`/api/skills/${enc(name)}/publish/check`, { method: "POST" });
+  /** Publishes or re-publishes exactly what `checkPublish` returned `revision` for. */
+  publish = (name: string, revision: string) =>
+    this.request<PublishedSkill>(`/api/skills/${enc(name)}/publish`, {
+      method: "POST",
+      body: JSON.stringify({ revision }),
+    });
+  /** Removes your own published copy. The private skill doesn't have to exist. */
+  unpublish = (name: string) => this.request<void>(`/api/skills/${enc(name)}/publish`, { method: "DELETE" });
 }
 
 /** For client components. Server components use `serverApi` from `api-server.ts`. */
