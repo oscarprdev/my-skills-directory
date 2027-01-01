@@ -17,7 +17,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiMessage } from "@/lib/api";
 import { listSkills, serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 import { pluralize } from "@/lib/format";
@@ -47,16 +47,7 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
 
   if (!result.ok) {
     if (result.error instanceof ApiError && (result.error.status === 404 || result.error.status === 400)) notFound();
-    return (
-      <ApiUnavailable
-        title="Can't load this skill"
-        message={
-          result.error instanceof ApiError
-            ? result.error.message
-            : "The skills API didn't answer. Check that it's running, then try again."
-        }
-      />
-    );
+    return <ApiUnavailable title="Can't load this skill" message={apiMessage(result.error)} />;
   }
 
   const categories = categoryFacets(result.all)

@@ -17,12 +17,12 @@ import type { Category } from "@/lib/api";
 import { pluralize } from "@/lib/format";
 
 /** A button that opens the commands installing every skill of a category at once. */
-export function CategoryInstall({ category }: { category: Category }) {
+export function CategoryInstall({ category, label = "Install all" }: { category: Category; label?: string }) {
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="ghost" size="sm" className="text-muted-foreground" />}>
         <HugeiconsIcon icon={CommandLineIcon} strokeWidth={2} data-icon="inline-start" />
-        Install all
+        {label}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(30rem,calc(100vw-2rem))]">
         <PopoverHeader>

@@ -85,6 +85,20 @@ export function DeleteLocalSkillDialog({
   );
 }
 
+/** The trash button of a local skill's card, with its confirmation. */
+export function DeleteLocalSkillButton({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="secondary" size="icon-sm" aria-label={`Delete ${name}`} onClick={() => setOpen(true)}>
+        <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+      </Button>
+      <DeleteLocalSkillDialog name={name} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
 type AddState =
   | { state: "idle" }
   | { state: "conflict"; category: string }

@@ -12,7 +12,7 @@ test("signs in and lands on the skills overview, signed in", async ({ page }) =>
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "Your skills", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Skills", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 

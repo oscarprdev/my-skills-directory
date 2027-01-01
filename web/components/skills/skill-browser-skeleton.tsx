@@ -3,6 +3,7 @@ import { SKILL_GRID } from "@/components/skills/layout";
 import { SkillCardSkeleton } from "@/components/skills/skill-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const SOURCE_WIDTHS = ["w-14", "w-36", "w-28"];
 const CATEGORY_WIDTHS = ["w-24", "w-32", "w-20", "w-28", "w-36"];
 
 /**
@@ -20,6 +21,11 @@ export function SkillBrowserSkeleton() {
             <Skeleton className="size-9 rounded-4xl" />
             <Skeleton className="size-9 rounded-4xl" />
           </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {SOURCE_WIDTHS.map((width) => (
+            <Skeleton key={width} className={`h-8 rounded-4xl ${width}`} />
+          ))}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {CATEGORY_WIDTHS.map((width) => (

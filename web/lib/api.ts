@@ -145,6 +145,13 @@ function queryString(query: Record<string, string | number | undefined>): string
   return text ? `?${text}` : "";
 }
 
+/** What to show when a call fails. */
+export function apiMessage(error: unknown): string {
+  return error instanceof ApiError
+    ? error.message
+    : "The skills API didn't answer. Check that it's running, then try again.";
+}
+
 /** How a call reaches the API. One implementation per place the code runs. */
 export interface ApiTransport {
   fetch(path: string, init: RequestInit): Promise<Response>;
