@@ -23,4 +23,13 @@ describe("publishReducer", () => {
       report: report("", false),
     });
   });
+
+  it("shows what a 502 says: the API or the sign-in service may be down", () => {
+    const error = new ApiError(502, "Can't reach the API.");
+    expect(publishReducer(publishing, { type: "failed", error })).toMatchObject({
+      step: "failed",
+      message: "Can't reach the API.",
+      retry: true,
+    });
+  });
 });

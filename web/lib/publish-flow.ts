@@ -37,7 +37,6 @@ function failure(error: unknown): PublishState {
   }
   if (error.status === 401) return failed("Your session ended. Sign in to publish.", false, true);
   if (error.status === 404) return failed("This skill isn't in your account any more.", false);
-  if (error.status === 502) return failed("The sign-in service didn't answer. Try again in a moment.");
   return failed(error.message);
 }
 
