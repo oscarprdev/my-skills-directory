@@ -15,6 +15,12 @@ export type AppSession = {
   app: { id: string; slug: string; name: string; role: string; permissions: string[] } | null;
 };
 
+/**
+ * What Auth Manager says about a token. `invalid` means it rejected it, so the
+ * cookie can go. `unavailable` means we couldn't find out, so the cookie stays.
+ */
+export type SessionCheck = { status: "valid"; session: AppSession } | { status: "invalid" } | { status: "unavailable" };
+
 export type AuthErrorCode =
   | "invalid_credentials"
   | "email_not_verified"
@@ -32,7 +38,7 @@ export interface AuthProvider {
   /** `token` is null while the email still has to be verified. */
   signUp(details: { name: string; email: string; password: string }): Promise<AuthResult<{ token: string | null }>>;
   signOut(token: string): Promise<void>;
-  getSession(token: string): Promise<AppSession | null>;
+  getSession(token: string): Promise<SessionCheck>;
   /** Auth Manager's hosted page for forgotten passwords. */
   forgotPasswordUrl(): string;
 }
@@ -117,7 +123,7 @@ export class AuthManager implements AuthProvider {
     await this.post("/sign-out", {}, token);
   }
 
-  async getSession(token: string): Promise<AppSession | null> {
+  async getSession(token: string): Promise<SessionCheck> {
     let response: Response;
     try {
       response = await this.fetch(`${this.config.baseUrl}/api/auth/get-session`, {
@@ -125,11 +131,18 @@ export class AuthManager implements AuthProvider {
         cache: "no-store",
       });
     } catch {
-      return null;
+      return { status: "unavailable" };
     }
-    if (!response.ok) return null;
-    const body = (await response.json().catch(() => null)) as AppSession | null;
-    return body?.user ? body : null;
+    if (response.status === 401) return { status: "invalid" };
+    if (!response.ok) return { status: "unavailable" };
+    let body: AppSession | null;
+    try {
+      body = (await response.json()) as AppSession | null;
+    } catch {
+      return { status: "unavailable" };
+    }
+    if (body === null) return { status: "invalid" };
+    return body.user ? { status: "valid", session: body } : { status: "unavailable" };
   }
 
   forgotPasswordUrl(): string {

@@ -87,18 +87,27 @@ describe("getSession", () => {
     const session = { user: { id: "u1", email: "a@b.c", name: "Ada", emailVerified: true }, session: {}, app: null };
     const { auth, calls } = manager(() => json(200, session));
 
-    expect(await auth.getSession("tok")).toEqual(session);
+    expect(await auth.getSession("tok")).toEqual({ status: "valid", session });
     expect(calls[0].init.headers).toMatchObject({ authorization: "Bearer tok", "x-app-id": "my-skills-directory" });
   });
 
-  it("is null for an unknown token, a null body or an outage", async () => {
-    expect(await manager(() => json(401, { code: "UNAUTHORIZED" })).auth.getSession("x")).toBeNull();
-    expect(await manager(() => json(200, null)).auth.getSession("x")).toBeNull();
-    expect(
-      await manager(() => {
-        throw new Error("down");
-      }).auth.getSession("x"),
-    ).toBeNull();
+  it("is invalid for a rejected token or a null session", async () => {
+    expect(await manager(() => json(401, { code: "UNAUTHORIZED" })).auth.getSession("x")).toEqual({
+      status: "invalid",
+    });
+    expect(await manager(() => json(200, null)).auth.getSession("x")).toEqual({ status: "invalid" });
+  });
+
+  it.each([429, 500, 503])("is unavailable, not invalid, on a %i", async (status) => {
+    expect(await manager(() => json(status, {})).auth.getSession("x")).toEqual({ status: "unavailable" });
+  });
+
+  it("is unavailable when Auth Manager can't be reached or answers nonsense", async () => {
+    const down = manager(() => {
+      throw new Error("down");
+    });
+    expect(await down.auth.getSession("x")).toEqual({ status: "unavailable" });
+    expect(await manager(() => new Response("<html>")).auth.getSession("x")).toEqual({ status: "unavailable" });
   });
 });
 

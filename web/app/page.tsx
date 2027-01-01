@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { SessionUnavailable } from "@/components/session-unavailable";
 import { ImportMenu } from "@/components/skills/import-menu";
 import { SkillBrowser } from "@/components/skills/skill-browser";
 import { SkillBrowserSkeleton } from "@/components/skills/skill-browser-skeleton";
@@ -33,13 +34,13 @@ export default function Home() {
 
 /** The import button, with the existing skills offered as suggestions and to spot replacements. */
 async function ImportAction() {
-  await requireSession();
+  if (!(await requireSession())) return null;
   const skills = await serverApi.listSkills().catch(() => []);
   return <ImportMenu skills={skills.map(({ name, category }) => ({ name, category }))} />;
 }
 
 async function Skills() {
-  await requireSession();
+  if (!(await requireSession())) return <SessionUnavailable />;
   const [result, categoryInstalls] = await Promise.all([
     serverApi.listSkills().then(
       (skills) => ({ skills, error: null }),

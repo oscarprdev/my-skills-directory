@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { demoCredentials } from "@/lib/auth/demo";
 import { MIN_PASSWORD_LENGTH, createAuthManager } from "@/lib/auth/manager";
+import { safeNext } from "@/lib/auth/safe-next";
 import { endSession, startSession } from "@/lib/auth/session";
 
 /** `email` is what was typed, so the form can keep it after a failed attempt. */
@@ -73,11 +74,4 @@ function text(value: FormDataEntryValue | null, maxLength: number): string | nul
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed && trimmed.length <= maxLength ? trimmed : null;
-}
-
-/** Only follow redirects back into the app, never to another site. */
-function safeNext(value: FormDataEntryValue | null): string {
-  if (typeof value !== "string" || value.length > 2048) return "/";
-  if (!/^\/(skills\/[^/\\]+)?(\?|$)/.test(value) || value.includes("\\") || value.startsWith("//")) return "/";
-  return value;
 }

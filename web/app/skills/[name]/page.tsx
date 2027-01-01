@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { SessionUnavailable } from "@/components/session-unavailable";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { SkillActions } from "@/components/skills/skill-actions";
 import { SkillDetailView } from "@/components/skills/skill-detail";
@@ -34,7 +35,7 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  await requireSession(`/skills/${encodeURIComponent(name)}`);
+  if (!(await requireSession(`/skills/${encodeURIComponent(name)}`))) return <SessionUnavailable />;
   const result = await Promise.all([serverApi.getSkill(name), serverApi.listSkills()]).then(
     ([skill, all]) => ({ ok: true as const, skill, all }),
     (error: unknown) => ({ ok: false as const, error }),
