@@ -1,8 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
 import {
   AlertDialog,
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { browserApi, type Skill } from "@/lib/api";
+import { reloadAfterRemoval } from "@/lib/removal";
 
 type Props = {
   skill: Skill;
@@ -25,24 +25,14 @@ type Props = {
 
 export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
   const router = useRouter();
-  const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const deletedRef = useRef<string | null>(null);
-
-  // The card (or the skill's page) only goes away once the refreshed list is on screen,
-  // and this dialog goes with it: that's the moment to say the skill is gone.
-  useEffect(
-    () => () => {
-      if (deletedRef.current === null) return;
-      toast.success(`Deleted “${deletedRef.current}”`);
-      deletedRef.current = null;
-    },
-    [],
-  );
+  // Stays busy until the page goes away.
+  const [removed, setRemoved] = useState(false);
+  const busy = pending || removed;
 
   function handleOpenChange(next: boolean) {
-    if (pending) return; // Closing mid-delete would hide the outcome.
+    if (busy) return; // Closing mid-delete would hide the outcome.
     setError(null);
     onOpenChange(next);
   }
@@ -52,17 +42,14 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
     startTransition(async () => {
       try {
         await browserApi.deleteSkill(skill.name);
-        deletedRef.current = skill.name;
-        // Updates after an await need their own transition to stay pending until the refresh is done.
-        startTransition(() => {
-          onOpenChange(false);
-          // The page of a deleted skill has nothing left to show.
-          if (pathname.startsWith("/skills/")) router.push("/");
-          else router.refresh();
-        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Couldn't delete the skill. Try again.");
+        // The API unpublishes before it deletes, so half of it may have happened.
+        router.refresh();
+        return;
       }
+      setRemoved(true);
+      reloadAfterRemoval(skill.name);
     });
   }
 
@@ -73,6 +60,8 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
           <AlertDialogTitle className="break-all">Delete “{skill.name}”?</AlertDialogTitle>
           <AlertDialogDescription className="text-pretty">
             The skill and all its files are deleted for good. Copies already installed in projects stay.
+            {skill.publication &&
+              " This also removes the public copy. Nobody will be able to view or install it from here."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
@@ -81,11 +70,11 @@ export function DeleteSkillDialog({ skill, open, onOpenChange }: Props) {
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel variant="ghost" disabled={pending}>
+          <AlertDialogCancel variant="ghost" disabled={busy}>
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={pending} onClick={confirm}>
-            {pending && <Spinner data-icon="inline-start" />}
+          <AlertDialogAction variant="destructive" disabled={busy} onClick={confirm}>
+            {busy && <Spinner data-icon="inline-start" />}
             Delete skill
           </AlertDialogAction>
         </AlertDialogFooter>

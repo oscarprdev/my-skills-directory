@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 
-import { demoCredentials } from "@/lib/auth/demo";
 import { createAuthManager } from "@/lib/auth/manager";
 import { safeNext } from "@/lib/auth/safe-next";
 import { endSession, startSession } from "@/lib/auth/session";
@@ -39,18 +38,6 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   redirect(safeNext(next));
 }
 
-/** Signs in as the shared demo account, if this deployment has one. */
-export async function loginAsDemo(next: string): Promise<{ error: string } | undefined> {
-  const demo = demoCredentials();
-  if (!demo) return { error: "The demo account isn't available right now." };
-
-  const result = await createAuthManager().signIn(demo);
-  if (!result.ok) return { error: "Couldn't open the demo. Try again in a moment." };
-
-  await startSession(result.data.token);
-  redirect(safeNext(next));
-}
-
 export async function signUp(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
   const fields = readSignUp(formData);
   if (!fields.ok) return fields.state;
@@ -67,5 +54,5 @@ export async function signUp(_previous: SignUpState, formData: FormData): Promis
 
 export async function logout(): Promise<void> {
   await endSession();
-  redirect("/login");
+  redirect("/");
 }

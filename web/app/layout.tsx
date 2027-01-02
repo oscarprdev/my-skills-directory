@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     default: "Skills Directory",
     template: "%s · Skills Directory",
   },
-  description: "Browse and install your Claude agent skills.",
+  description: "Browse, share and install Claude agent skills.",
 };
 
 export const viewport: Viewport = {

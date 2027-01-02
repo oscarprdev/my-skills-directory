@@ -16,12 +16,14 @@ export function CopyButton({
   size = "icon-sm",
   variant = "ghost",
   className,
+  disabled = false,
 }: {
   value: string;
   label?: string;
   size?: "icon-sm" | "icon-xs";
   variant?: "ghost" | "secondary";
   className?: string;
+  disabled?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -47,6 +49,7 @@ export function CopyButton({
             size={size}
             aria-label={copied ? "Copied" : label}
             onClick={() => void copy()}
+            disabled={disabled}
             className={cn("text-muted-foreground", className)}
           />
         }

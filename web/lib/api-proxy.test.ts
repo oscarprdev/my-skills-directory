@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { downstreamHeaders, upstreamHeaders, upstreamPath, upstreamSignal } from "./api-proxy";
+import { downstreamHeaders, isPublicPath, upstreamHeaders, upstreamPath, upstreamSignal } from "./api-proxy";
 import { API_TIMEOUT_MS } from "./timeouts";
 
 describe("upstreamPath", () => {
@@ -58,5 +58,21 @@ describe("upstreamSignal", () => {
 
   it.each(["/api/imports/upload", "/api/imports/github"])("lets %s take as long as it needs", (path) => {
     expect(upstreamSignal(path)).toBeUndefined();
+  });
+});
+
+describe("isPublicPath", () => {
+  it("opens published skills and users, and nothing private", () => {
+    expect(isPublicPath("/api/published")).toBe(true);
+    expect(isPublicPath("/api/users/u1/skills/a")).toBe(true);
+    expect(isPublicPath("/api/skills/users")).toBe(false);
+  });
+});
+
+describe("security headers", () => {
+  it("are set when the API sends none", () => {
+    const headers = downstreamHeaders(new Headers());
+    expect(headers.get("x-content-type-options")).toBe("nosniff");
+    expect(headers.get("content-security-policy")).toBe("default-src 'none'; sandbox");
   });
 });

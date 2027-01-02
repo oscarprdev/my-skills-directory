@@ -17,7 +17,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <StateMessage
         icon={Alert02Icon}
         title="Something went wrong"
-        description="This page couldn't be shown. Try again, or go back to your skills."
+        description="This page couldn't be shown. Try again, or go back to the skills."
         action={
           <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={() => retry()}>

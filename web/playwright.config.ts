@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { E2E_AUTH_PORT, E2E_AUTH_URL, E2E_USER } from "./e2e/env";
+import { E2E_API_PORT, E2E_API_URL, E2E_AUTH_PORT, E2E_AUTH_URL, E2E_USER } from "./e2e/env";
 
 /*
- * End-to-end tests run the production build against an in-memory fake of
- * Auth Manager (e2e/fake-auth.ts). The skills API isn't started: the tests
- * cover signing in, and the pages explain when the API is unreachable.
+ * End-to-end tests run the production build against in-memory fakes of
+ * Auth Manager (e2e/fake-auth.ts) and the skills API (e2e/fake-api.ts). The
+ * tests share the fake API's state, so they run one at a time and reset it.
  */
 
 const isCI = Boolean(process.env.CI);
@@ -30,16 +30,19 @@ export default defineConfig({
       reuseExistingServer: !isCI,
     },
     {
+      command: "node e2e/fake-api.ts",
+      url: `${E2E_API_URL}/healthz`,
+      env: { PORT: String(E2E_API_PORT) },
+      reuseExistingServer: !isCI,
+    },
+    {
       command: `pnpm build && pnpm start --port ${APP_PORT}`,
       url: `http://localhost:${APP_PORT}/login`,
       env: {
         AUTH_URL: E2E_AUTH_URL,
         AUTH_APP_ID: "my-skills-directory",
         APP_URL: `http://localhost:${APP_PORT}`,
-        DEMO_EMAIL: E2E_USER.email,
-        DEMO_PASSWORD: E2E_USER.password,
-        // Nothing listens here: the overview shows its "backend not running" notice.
-        API_URL: "http://127.0.0.1:9",
+        API_URL: E2E_API_URL,
         NEXT_TELEMETRY_DISABLED: "1",
       },
       timeout: 300_000,

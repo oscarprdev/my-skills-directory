@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "./cookie";
-import { gateSession, type SessionState } from "./gate";
+import { gateSession, viewerFrom, type SessionState, type Viewer } from "./gate";
 import { createAuthManager, type AppSession } from "./manager";
 
 /*
@@ -20,8 +20,13 @@ export const getSession = cache(async (): Promise<SessionState> => {
   return createAuthManager().getSession(token);
 });
 
+/** For public pages: says who is looking and never redirects. */
+export async function getViewer(): Promise<Viewer> {
+  return viewerFrom(await getSession());
+}
+
 /**
- * Sends signed-out visitors to the login page, remembering where they were.
+ * For private pages. Sends signed-out visitors to the login page, remembering where they were.
  * Returns null when Auth Manager can't say who this is: the page must then show
  * `<SessionUnavailable />` and no data.
  */

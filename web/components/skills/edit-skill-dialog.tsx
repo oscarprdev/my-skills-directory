@@ -48,6 +48,8 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
   const [nameError, setNameError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // The API refuses to rename a published skill.
+  const published = skill.publication !== null;
   const categoryOptions = useMemo(() => categories.map((value) => ({ value })), [categories]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -77,7 +79,9 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
           router.refresh();
         }
       } catch (err) {
-        if (err instanceof ApiError && err.status === 409) {
+        if (err instanceof ApiError && err.code === "published") {
+          setNameError("Unpublish to rename this skill.");
+        } else if (err instanceof ApiError && err.status === 409) {
           setNameError("A skill with that name already exists. Choose a different name.");
         } else {
           setFormError(err instanceof Error ? err.message : "Couldn't save the skill. Try again.");
@@ -106,6 +110,8 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
             autoComplete="off"
             spellCheck={false}
             aria-invalid={Boolean(nameError)}
+            disabled={published}
+            aria-describedby={published ? `${id}-name-hint` : undefined}
             onChange={(event) => {
               setName(event.target.value);
               setNameError(null);
@@ -113,6 +119,11 @@ function EditForm({ skill, categories, onDone }: Pick<Props, "skill" | "categori
             }}
           />
           <FieldError>{nameError}</FieldError>
+          {published && (
+            <p id={`${id}-name-hint`} className="text-xs text-muted-foreground">
+              Unpublish to rename.
+            </p>
+          )}
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-category`} className="sr-only">

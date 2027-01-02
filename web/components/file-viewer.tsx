@@ -4,11 +4,12 @@ import { File01Icon, FileScriptIcon, Folder01Icon } from "@hugeicons/core-free-i
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
 
-import { Markdown, splitFrontmatter } from "@/components/markdown";
+import { Markdown } from "@/components/markdown";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SkillFile } from "@/lib/api";
 import { formatBytes } from "@/lib/format";
+import { splitFrontmatter } from "@/lib/frontmatter";
 import { cn } from "@/lib/utils";
 
 type TreeNode = { name: string; path: string; children: TreeNode[]; file?: SkillFile };
@@ -67,7 +68,9 @@ export function FileTree({
               aria-hidden
               className="size-4 shrink-0 text-muted-foreground"
             />
-            <span className="truncate">{node.name}</span>
+            <span className="truncate">
+              <bdi>{node.name}</bdi>
+            </span>
             <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">
               {formatBytes(node.file.size)}
             </span>
@@ -80,7 +83,9 @@ export function FileTree({
             className="flex min-w-0 items-center gap-2.5 py-2 text-sm text-muted-foreground"
           >
             <HugeiconsIcon icon={Folder01Icon} strokeWidth={1.5} aria-hidden className="size-4 shrink-0" />
-            <span className="truncate">{node.name}</span>
+            <span className="truncate">
+              <bdi>{node.name}</bdi>
+            </span>
           </div>
           <ul>{render(node.children, depth + 1)}</ul>
         </li>
@@ -167,12 +172,29 @@ export function FileContent({ path, content }: { path: string; content: string }
       {(name || description) && (
         <div className="surface mb-8 flex flex-col gap-1.5 rounded-2xl p-5">
           <p className="text-xs text-muted-foreground">Frontmatter</p>
-          {name && <p className="font-mono text-sm font-medium">{name}</p>}
-          {description && <p className="text-sm text-pretty text-muted-foreground">{description}</p>}
+          {name && (
+            <p className="font-mono text-sm font-medium">
+              <bdi>{name}</bdi>
+            </p>
+          )}
+          {description && (
+            <p className="text-sm text-pretty text-muted-foreground">
+              <bdi>{description}</bdi>
+            </p>
+          )}
         </div>
       )}
       <Markdown>{body}</Markdown>
     </div>
+  );
+}
+
+/** A file exactly as written, comments and frontmatter included. */
+export function RawContent({ content }: { content: string }) {
+  return (
+    <pre className="surface rounded-2xl p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
+      {content}
+    </pre>
   );
 }
 

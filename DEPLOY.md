@@ -4,6 +4,8 @@ The UI runs at https://my-skills-directory.vercel.app, deployed from `main` by V
 
 ## Vercel
 
+Deploy the API first: this app calls its publishing endpoints, and expects the signed install links it hands out. On the API, mount a volume for `DATA_DIR` and set `PUBLIC_URL` and `LINK_SECRET` (see its DEPLOY.md). Install commands copied before that deploy stop working, and private ones now expire after 1 hour.
+
 1. Create a project from this repo
 2. Set **Root Directory** to `web/`
 3. Set env `API_URL` to the API domain (server only, no `NEXT_PUBLIC_` prefix), e.g. `https://my-skills-directory-production.up.railway.app`. `AUTH_URL` and `AUTH_APP_ID` default to the deployed Auth Manager and `my-skills-directory`, and `APP_URL` is taken from Vercel's production URL, so they only need setting for a different Auth Manager or a custom domain.
@@ -21,7 +23,7 @@ Push to `main` → Vercel auto-redeploys. `NEXT_PUBLIC_*` variables are baked in
 
 ## Troubleshooting
 
-- **"Can't load your skills" on every page:** `API_URL` is missing or wrong in Vercel, or the API is down. Open `<api>/api/skills` in the browser to tell them apart.
-- **Every user sees the same skills, or the demo sees yours:** the API runs open. Set `AUTH_URL` on the API (Railway) so it checks the session token, and `OWNER_EMAIL` to the one account that works in the committed `skills/`. Every other account, the demo included, gets its own empty skills.
+- **"Can't load the skills from other users" or from your account:** `API_URL` is missing or wrong in Vercel, or the API is down. Open `<api>/api/health` in the browser to tell them apart.
+- **Every user sees the same skills:** the API runs open. Set `AUTH_URL` on the API (Railway) so it checks the session token, and `OWNER_EMAIL` to the one account that works in the committed `skills/`. Every other account gets its own empty skills.
 - **You see no skills after setting `AUTH_URL`:** `OWNER_EMAIL` is empty or isn't the email you sign in with.
 - **"Sign-in isn't available right now":** Auth Manager can't be reached from the server, or this origin isn't registered for the app there. Check `AUTH_URL` and the app's origins in Auth Manager.

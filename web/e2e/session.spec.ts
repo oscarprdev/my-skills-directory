@@ -7,9 +7,9 @@ const sessionCookie = async (context: BrowserContext) =>
 
 test("a stale session cookie ends on the login page and is deleted", async ({ context, page, baseURL }) => {
   await context.addCookies([{ name: SESSION_COOKIE, value: "stale-token", url: baseURL }]);
-  await page.goto("/");
+  await page.goto("/skills/x");
 
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fskills%2Fx$/);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect.poll(() => sessionCookie(context)).toBeUndefined();
 });

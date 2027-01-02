@@ -69,3 +69,20 @@ describe("ApiClient", () => {
     expect(error).toMatchObject({ status: 0 });
   });
 });
+
+/** The error of a publish the API answered with this report. */
+const publish = (report: unknown) =>
+  new ApiClient(new FakeTransport(() => json({ error: "blocked", code: "unsafe", report }, 422)))
+    .publish("a", "r1")
+    .catch((error: unknown) => error);
+
+describe("refused publishing", () => {
+  it("keeps the code and the report", async () => {
+    const report = { ok: false, revision: "", findings: [], truncated: false };
+    expect(await publish(report)).toMatchObject({ status: 422, code: "unsafe", report });
+  });
+
+  it("ignores a report without findings", async () => {
+    expect(await publish({ findings: "none" })).toMatchObject({ code: "unsafe", report: undefined });
+  });
+});

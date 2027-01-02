@@ -6,7 +6,6 @@ import { AuthPage } from "@/components/auth-form";
 import { RedirectSignedIn } from "@/components/redirect-signed-in";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { demoCredentials } from "@/lib/auth/demo";
 import { createAuthManager } from "@/lib/auth/manager";
 
 import { LoginForm } from "./login-form";
@@ -21,7 +20,7 @@ export default function LoginPage() {
         <RedirectSignedIn />
       </Suspense>
       <Suspense fallback={<LoginFormSkeleton forgotPasswordUrl={forgotPasswordUrl} />}>
-        <LoginForm forgotPasswordUrl={forgotPasswordUrl} demo={demoCredentials() !== null} />
+        <LoginForm forgotPasswordUrl={forgotPasswordUrl} />
       </Suspense>
     </AuthPage>
   );

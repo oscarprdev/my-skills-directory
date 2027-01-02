@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiUnavailable } from "@/components/api-unavailable";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { SessionUnavailable } from "@/components/session-unavailable";
 import { SkeletonLine } from "@/components/skeleton-line";
 import { SkillActions } from "@/components/skills/skill-actions";
@@ -17,15 +18,18 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiMessage } from "@/lib/api";
 import { listSkills, serverApi } from "@/lib/api-server";
 import { requireSession } from "@/lib/auth/session";
 import { pluralize } from "@/lib/format";
+import { publishedHref } from "@/lib/skill-entry";
 import { categoryFacets, categoryOf, formatDate, UNCATEGORIZED } from "@/lib/skills-query";
 
 export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pt-8 pb-16 sm:px-10 sm:pt-12">
+      {/* Publishing or removing elsewhere changes what this page says and what Delete warns about. */}
+      <RefreshOnReturn />
       <Suspense fallback={<DetailSkeleton />}>
         <SkillLoader params={params} />
       </Suspense>
@@ -35,7 +39,8 @@ export default function SkillPage({ params }: PageProps<"/skills/[name]">) {
 
 async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  if (!(await requireSession(`/skills/${encodeURIComponent(name)}`))) return <SessionUnavailable />;
+  const session = await requireSession(`/skills/${encodeURIComponent(name)}`);
+  if (!session) return <SessionUnavailable />;
   const result = await Promise.all([
     serverApi.getSkill(name),
     // Only feeds the category suggestions of the edit dialog: the page works without it.
@@ -47,16 +52,7 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
 
   if (!result.ok) {
     if (result.error instanceof ApiError && (result.error.status === 404 || result.error.status === 400)) notFound();
-    return (
-      <ApiUnavailable
-        title="Can't load this skill"
-        message={
-          result.error instanceof ApiError
-            ? result.error.message
-            : "The skills API didn't answer. Check that it's running, then try again."
-        }
-      />
-    );
+    return <ApiUnavailable title="Can't load this skill" message={apiMessage(result.error)} />;
   }
 
   const categories = categoryFacets(result.all)
@@ -78,19 +74,39 @@ async function SkillLoader({ params }: { params: Promise<{ name: string }> }) {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate">{result.skill.name}</BreadcrumbPage>
+              <BreadcrumbPage className="truncate">
+                <bdi>{result.skill.name}</bdi>
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-3xl font-semibold text-balance break-words">{result.skill.name}</h1>
+            <h1 className="text-3xl font-semibold text-balance break-words">
+              <bdi>{result.skill.name}</bdi>
+            </h1>
             <p className="text-sm text-muted-foreground tabular-nums">{summary.join(" · ")}</p>
           </div>
           <SkillActions skill={result.skill} categories={categories} />
         </div>
         {result.skill.description && (
-          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{result.skill.description}</p>
+          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
+            <bdi>{result.skill.description}</bdi>
+          </p>
+        )}
+        {result.skill.publication && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>
+              Published {formatDate(result.skill.publication.publishedAt)}
+              {result.skill.hasUnpublishedChanges && " · has unpublished changes"}
+            </span>
+            <Link
+              href={publishedHref(session.user.id, result.skill.name)}
+              className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              View public page
+            </Link>
+          </p>
         )}
       </header>
       <SkillDetailView skill={result.skill} />
